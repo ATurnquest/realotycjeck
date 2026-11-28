@@ -46,7 +46,7 @@ export function submissionToRound({ challenge, choice, submission, ai, aiUnavail
     explanation: submission.reveal.explanation,
     correctAnswerText: correct?.text || "Answer unavailable",
     sources: submission.reveal.sourceCitations,
-    source: submission.reveal.sourceCitations[0]?.url || "No external citation was attached to this question.",
+    source: submission.reveal.sourceCitations[0]?.url || "No public source link is attached; see the creation record or explanation above.",
     geminiCorrect: ai?.isCorrect ?? false,
     geminiPick: ai?.selectedChoiceId,
     geminiPickText: aiChoice?.text,

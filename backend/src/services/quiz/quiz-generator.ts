@@ -29,8 +29,11 @@ const documentedImages = z.array(z.object({
   file: z.string().regex(/^scene-\d+\.jpg$/u),
   verdict: z.enum(["human", "ai"]),
   title: z.string(),
-  url: z.url(),
-  explanation: z.string(),
+  url: z.url().nullish(),
+  verifiedByTeam: z.boolean().optional(),
+  explanation: z.string().min(1),
+}).refine((image) => Boolean(image.url) || image.verifiedByTeam === true, {
+  message: "Each image needs a source URL or explicit team verification",
 })).parse(JSON.parse(readFileSync(new URL("image-provenance.json", imageAssets), "utf8")));
 
 export interface QuizGeneratorOptions {
@@ -61,6 +64,7 @@ export class QuizGeneratorService {
     const images = input.categories.includes("image_detection")
       ? [...documentedImages].map((image) => ({ image, order: randomInt(1_000_000) })).sort((a, b) => a.order - b.order).slice(0, input.questionCount).map(({ image }) => image)
       : [];
+    // A source-free team attestation is disclosed in the answer explanation.
     const textCategories = input.categories.filter((category) => category !== "image_detection");
     const textInput = quizGenerationRequestSchema.parse({
       ...input,
@@ -93,13 +97,17 @@ export class QuizGeneratorService {
     }
 
     const fetchedAt = this.#runtime.now().toISOString();
-    const imageSources = images.map((image) => ({
-      id: this.#runtime.id(),
-      url: image.url,
-      title: image.title,
-      excerpt: image.explanation,
-      retrievedAt: fetchedAt,
-    }));
+    const imageSourceIds = images.map((image) => image.url ? this.#runtime.id() : undefined);
+    const imageSources: EvidenceSource[] = images.flatMap((image, index) => {
+      const id = imageSourceIds[index];
+      return image.url && id ? [{
+        id,
+        url: image.url,
+        title: image.title,
+        excerpt: image.explanation,
+        retrievedAt: fetchedAt,
+      }] : [];
+    });
     const imageQuestions = images.map((image, index) => {
       const authenticFirst = randomInt(2) === 0;
       return {
@@ -107,13 +115,13 @@ export class QuizGeneratorService {
         prompt: "How was this image made?",
         choices: authenticFirst ? ["Authentic", "AI-generated"] : ["AI-generated", "Authentic"],
         correctChoiceIndex: (image.verdict === "human") === authenticFirst ? 0 : 1,
-        explanation: image.explanation,
+        explanation: image.url ? image.explanation : `${image.explanation} Origin attested by the RealityCheck team; no public source link supplied.`,
         topic: "Image provenance",
         difficulty: input.difficulty,
         category: "image_detection" as const,
         authorshipBasis: image.verdict === "human" ? "documented_human" as const : "documented_ai" as const,
         provenanceNotes: image.explanation,
-        sourceIds: imageSources.slice(index, index + 1).map((source) => source.id),
+        sourceIds: imageSourceIds.slice(index, index + 1).filter((id): id is string => id !== undefined),
         imageUrl: `data:image/jpeg;base64,${readFileSync(new URL(image.file, imageAssets)).toString("base64")}`,
       };
     });

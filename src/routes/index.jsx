@@ -30,7 +30,7 @@ function HomePage() {
         <section className="spot-card" aria-labelledby="spot-title">
           <div>
             <h2 id="spot-title">Spot It</h2>
-            <p>8 challenges · Play at your own pace</p>
+            <p>Up to 8 image challenges · Play at your own pace</p>
             <Link to="/play/spot" className="game-btn spot-action">
               <Play size={18} fill="currentColor" aria-hidden="true" /> Play now
             </Link>

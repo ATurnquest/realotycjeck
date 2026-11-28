@@ -40,7 +40,7 @@ export const gradePractice = createServerFn({ method: "POST" })
       choice: data.choice,
       correct: data.choice === verdict,
       points: data.choice === "timeout" ? 0 : pointsFor({ ...data, verdict }),
-      source: challenge.sources ? challenge.source : "Illustrative practice example. No verified external source is attached.",
-      ...(challenge.sources ? { sources: challenge.sources } : {}),
+      source: challenge.source,
+      ...(challenge.sources?.length ? { sources: challenge.sources } : {}),
     };
   });
