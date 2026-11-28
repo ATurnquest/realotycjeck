@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Search } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
-import { useAuth } from "@/lib/AuthContext";
 import { researchLiveEvidence } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/evidence")({
@@ -22,15 +21,10 @@ function EvidencePage() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const auth = useAuth();
   const investigate = useServerFn(researchLiveEvidence);
 
   async function submit(event) {
     event.preventDefault();
-    if (!auth.isAuthenticated) {
-      auth.navigateToLogin();
-      return;
-    }
     setBusy(true);
     setError(null);
     setResult(null);
