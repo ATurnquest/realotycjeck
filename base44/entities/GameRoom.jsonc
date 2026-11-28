@@ -1,0 +1,43 @@
+{
+  "name": "GameRoom",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Six character join code"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Everyday media, Writing, Images & video, Source check, Scams & safety or Mixed"
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "Easy, Medium, Hard or Mixed"
+    },
+    "question_count": {
+      "type": "number",
+      "description": "Number of rounds in the shared game"
+    },
+    "host_label": {
+      "type": "string",
+      "description": "Optional teacher or class label"
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
