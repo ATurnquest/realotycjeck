@@ -6,7 +6,6 @@ import PageShell from "@/components/site/PageShell";
 import SetupForm from "@/components/classroom/SetupForm";
 import ShareCard from "@/components/classroom/ShareCard";
 import { saveClassroom } from "@/lib/gameStore";
-import { useAuth } from "@/lib/AuthContext";
 import { createLiveClassroom, joinLiveClassroom } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/classroom")({
@@ -24,7 +23,6 @@ function ClassroomPage() {
   const [room, setRoom] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const auth = useAuth();
   const createClassroom = useServerFn(createLiveClassroom);
   const joinClassroom = useServerFn(joinLiveClassroom);
 
@@ -32,10 +30,6 @@ function ClassroomPage() {
     setBusy(true);
     setError(null);
     try {
-      if (!auth.isAuthenticated) {
-        auth.navigateToLogin();
-        return;
-      }
       const published = await createClassroom({ data: { topic, difficulty, count } });
       const joined = await joinClassroom({ data: { code: published.room.code } });
       const next = {
