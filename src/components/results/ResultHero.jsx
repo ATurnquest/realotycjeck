@@ -15,6 +15,9 @@ export default function ResultHero({ result }) {
         <span className="chip"><Check className="h-3 w-3 text-emerald-700" /> {result.correct}/{result.total} correct</span>
         <span className="chip"><Flame className="h-3 w-3 text-amber-700" /> streak {result.bestStreak}</span>
         <span className="chip border-primary/30 bg-primary/15 text-foreground"><Zap className="h-3 w-3 text-primary" /> +{result.xp} XP</span>
+        {typeof result.confidenceCalibration === "number" && (
+          <span className="chip">Confidence calibration {Math.round(result.confidenceCalibration)}%</span>
+        )}
       </div>
     </section>
   );

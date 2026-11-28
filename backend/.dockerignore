@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv
+node_modules
+dist
+coverage
+data
+.tmp
+__pycache__
+*.py[cod]
+*.log

@@ -90,7 +90,7 @@ export function saveRound(result) {
     last: result,
     lastBattle:
       result.mode === "human"
-        ? { you: result.correct, gemini: result.gemini, rounds: result.rounds, at: result.at }
+        ? { you: result.correct, gemini: result.gemini, rounds: result.rounds, at: result.at, verified: result.live && result.rounds.every((round) => !round.geminiUnavailable) }
         : state.lastBattle,
   });
 }

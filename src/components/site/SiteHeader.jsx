@@ -5,6 +5,7 @@ const NAV = [
   { to: "/play/spot", label: "Play" },
   { to: "/classroom", label: "Classroom" },
   { to: "/join", label: "Join" },
+  { to: "/evidence", label: "Evidence" },
 ];
 
 export default function SiteHeader() {

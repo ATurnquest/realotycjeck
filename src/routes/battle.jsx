@@ -42,7 +42,7 @@ function BattlePage() {
     <PageShell>
       <div className="mx-auto w-full max-w-xl space-y-4">
         <div className="animate-fade-up">
-          <BattleBoard you={battle.you} gemini={battle.gemini} />
+          <BattleBoard you={battle.you} gemini={battle.gemini} verified={battle.verified} />
         </div>
 
         <div className="panel p-4 animate-fade-up animate-delay-1">
@@ -56,6 +56,13 @@ function BattlePage() {
             ))}
           </ul>
         </div>
+
+        {game.last?.mode === "human" && game.last.feedback && (
+          <div className="panel p-4 animate-fade-up animate-delay-2">
+            <p className="eyebrow">Your next move</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{game.last.feedback.summary}</p>
+          </div>
+        )}
 
         <div className="flex gap-2 animate-fade-up animate-delay-2">
           <Link

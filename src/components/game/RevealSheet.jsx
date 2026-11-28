@@ -8,7 +8,7 @@ const TONES = {
   wrong: { border: "border-rose-400/40", bg: "bg-rose-500/15", text: "text-rose-700", Icon: X },
 };
 
-export default function RevealSheet({ round, isLast, onNext, battle }) {
+export default function RevealSheet({ round, isLast, onNext, battle, busy }) {
   const reduceMotion = useReducedMotion();
   const timeout = round.choice === "timeout";
   const tone = TONES[round.correct ? "correct" : timeout ? "wrong" : round.choice === "unsure" ? "unsure" : "wrong"];
@@ -32,7 +32,7 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
           <div className="min-w-0 flex-1">
             <p className={`font-heading text-lg font-semibold ${tone.text}`}>{title}</p>
             <p className="text-[11px] text-muted-foreground">
-              {VERDICT_LABEL[round.verdict]} · {round.label.toLowerCase()}
+              {(round.correctAnswerText || VERDICT_LABEL[round.verdict])} · {round.label.toLowerCase()}
             </p>
           </div>
           <span className="chip border-primary/30 bg-primary/15 text-foreground">
@@ -42,19 +42,33 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <span className={`rounded-full border px-2.5 py-1 text-[11px] ${tone.border} ${tone.bg} ${tone.text}`}>
-            {timeout ? "No answer" : `You: ${round.choice === "unsure" ? "Unsure" : VERDICT_LABEL[round.choice]}`}
+            {timeout ? "No answer" : `You: ${round.choiceText || (round.choice === "unsure" ? "Unsure" : VERDICT_LABEL[round.choice])}`}
           </span>
           {!round.correct && (
             <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-700">
-              Answer: {VERDICT_LABEL[round.verdict]}
+              Answer: {round.correctAnswerText || VERDICT_LABEL[round.verdict]}
             </span>
           )}
           {battle && (
             <span className="chip">
-              Gemini: {VERDICT_LABEL[round.geminiPick]} {round.geminiCorrect ? "✓" : "✗"}
+              Gemini: {round.geminiPickText || "Unavailable"} {!round.geminiUnavailable && (round.geminiCorrect ? "✓" : "✗")}
             </span>
           )}
         </div>
+
+        {battle && round.geminiExplanation && (
+          <div className="mt-3 rounded-2xl border border-border bg-muted p-3 text-[11.5px] leading-relaxed text-muted-foreground">
+            <span className="font-medium text-muted-foreground">Gemini reasoning</span>
+            {typeof round.geminiConfidence === "number" ? ` · ${Math.round(round.geminiConfidence * 100)}% confidence` : ""}
+            <p className="mt-1">{round.geminiExplanation}</p>
+          </div>
+        )}
+
+        {battle && round.geminiUnavailable && (
+          <p className="mt-3 text-[11.5px] text-amber-800">
+            Gemini did not return an answer for this round. Your submitted answer was still graded by the backend.
+          </p>
+        )}
 
         <div className="mt-4 rounded-2xl border border-border bg-muted p-3.5">
           <p className="eyebrow">The tell</p>
@@ -64,15 +78,22 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
 
         <div className="mt-2.5 flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-primary/[0.08] p-3.5">
           <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-          <p className="text-[12px] leading-relaxed text-muted-foreground">{round.source}</p>
+          <div className="text-[12px] leading-relaxed text-muted-foreground">
+            {round.sources?.length ? round.sources.map((source) => (
+              <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="block break-words hover:text-foreground hover:underline">
+                {source.title || source.url}
+              </a>
+            )) : <p>{round.source}</p>}
+          </div>
         </div>
 
         <button
           type="button"
           onClick={onNext}
+          disabled={busy}
           className="game-btn mt-5 h-14 w-full rounded-[18px] bg-primary text-[15px] text-primary-foreground glow"
         >
-          {isLast ? "See results" : "Next challenge"}
+          {busy ? "Loading results…" : isLast ? "See results" : "Next challenge"}
           <ArrowRight className="h-4 w-4" />
         </button>
 

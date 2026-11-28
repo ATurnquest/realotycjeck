@@ -1,0 +1,31 @@
+{
+  "name": "ai-literacy-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Provider-neutral backend foundation for the AI literacy platform",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "demo": "npm run build && node dist/cli/demo.js",
+    "start": "node --env-file-if-exists=.env dist/http/server.js",
+    "dev": "npm run build && node --watch --env-file-if-exists=.env dist/http/server.js",
+    "diagnose:gemini": "npm run build && node --env-file-if-exists=.env dist/cli/diagnose-gemini.js",
+    "smoke:gemini": "npm run build && node --env-file-if-exists=.env dist/cli/smoke-gemini.js",
+    "smoke:integrations": "npm run build && node --env-file-if-exists=.env dist/cli/smoke-integrations.js",
+    "smoke:nimble": "npm run build && node --env-file-if-exists=.env dist/cli/smoke-nimble.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test --test-isolation=none \"dist/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@nimble-way/nimble-js": "^1.5.0",
+    "zod": "^4.6.7"
+  }
+}

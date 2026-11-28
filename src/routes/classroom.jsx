@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import SetupForm from "@/components/classroom/SetupForm";
 import ShareCard from "@/components/classroom/ShareCard";
-import { base44 } from "@/api/base44Client";
-import { makeCode } from "@/lib/gameEngine";
 import { saveClassroom } from "@/lib/gameStore";
+import { useAuth } from "@/lib/AuthContext";
+import { createLiveClassroom, joinLiveClassroom } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/classroom")({
   ssr: false,
@@ -23,18 +24,33 @@ function ClassroomPage() {
   const [room, setRoom] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const auth = useAuth();
+  const createClassroom = useServerFn(createLiveClassroom);
+  const joinClassroom = useServerFn(joinLiveClassroom);
 
   async function generate({ topic, difficulty, count }) {
     setBusy(true);
     setError(null);
     try {
-      const code = makeCode();
-      await base44.entities.GameRoom.create({ code, topic, difficulty, question_count: count });
-      const next = { code, topic, difficulty, count };
+      if (!auth.isAuthenticated) {
+        auth.navigateToLogin();
+        return;
+      }
+      const published = await createClassroom({ data: { topic, difficulty, count } });
+      const joined = await joinClassroom({ data: { code: published.room.code } });
+      const next = {
+        code: published.room.code,
+        topic,
+        difficulty,
+        count,
+        live: true,
+        quiz: joined.quiz,
+        sessionId: joined.sessionId,
+      };
       saveClassroom(next);
       setRoom(next);
-    } catch {
-      setError("Could not create the game. Try again.");
+    } catch (cause) {
+      setError(cause?.message || "Could not create the game. Try again.");
     } finally {
       setBusy(false);
     }

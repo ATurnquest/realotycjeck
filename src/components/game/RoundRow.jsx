@@ -21,7 +21,7 @@ export default function RoundRow({ round, index, battle }) {
       </div>
       <div className="flex items-center gap-2">
         <Mark ok={round.correct} label="you" />
-        {battle ? <Mark ok={round.geminiCorrect} label="ai" /> : null}
+        {battle && (round.geminiUnavailable ? <span className="text-xs text-muted-foreground">AI unavailable</span> : <Mark ok={round.geminiCorrect} label="ai" />)}
       </div>
     </li>
   );

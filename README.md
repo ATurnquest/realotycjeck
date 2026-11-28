@@ -11,11 +11,15 @@ A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19,
 ## Run locally
 
 ```bash
-npm ci
+npm ci --legacy-peer-deps
 base44 login   # one-time per machine
 base44 link    # one-time per clone
 base44 dev     # local backend + app together
 ```
+
+The frontend lockfile currently requires npm’s compatibility mode for the TanStack AI peer dependencies.
+
+Spot It and Daily Challenge can run on the standalone Vite preview. Live battles, classroom generation, and evidence research use the portable service in [backend/README.md](backend/README.md). Connect Base44 to that service with the server-side `REALITYCHECK_BACKEND_URL` and `REALITYCHECK_BACKEND_TOKEN` secrets. Sign in before starting a battle, creating a classroom quiz, or investigating evidence. Classroom participants can join with a code without signing in.
 
 ## Build and publish
 
@@ -23,6 +27,10 @@ base44 dev     # local backend + app together
 npm run build         # -> dist/client (assets) + dist/server (the Worker)
 base44 deploy         # or publish from the Base44 builder
 ```
+
+## RealityCheck AI backend
+
+The portable backend is in `backend/`. Base44 server functions proxy authenticated, validated requests to a separately deployed Node 22 + Python container; Gemini and backend credentials never enter the browser. See [TRANSFER_GUIDE.md](TRANSFER_GUIDE.md) for local setup and deployment, [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md) for the contracts, and [BACKEND_PLAN.md](BACKEND_PLAN.md) for architecture and remaining production work.
 
 There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
 

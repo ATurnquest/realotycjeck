@@ -1,10 +1,12 @@
 import { Bot } from "lucide-react";
 
-export default function BattleBoard({ you, gemini }) {
+export default function BattleBoard({ you, gemini, verified }) {
   const lead = you > gemini;
   const behind = you < gemini;
-  const message = lead ? "Human takes the lead!" : behind ? "Gemini pulls ahead!" : "It's tied!";
-  const tone = lead
+  const message = !verified ? "Verified battle result unavailable" : lead ? "Human takes the lead!" : behind ? "Gemini pulls ahead!" : "It's tied!";
+  const tone = !verified
+    ? "border-border bg-muted text-muted-foreground"
+    : lead
     ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-700"
     : behind
       ? "border-rose-400/40 bg-rose-500/15 text-rose-700"
@@ -32,7 +34,7 @@ export default function BattleBoard({ you, gemini }) {
           <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-border bg-muted text-muted-foreground">
             <Bot className="h-5 w-5" />
           </span>
-          <p className="mt-2 font-heading text-4xl font-bold text-foreground animate-pop">{gemini}</p>
+          <p className="mt-2 font-heading text-4xl font-bold text-foreground animate-pop">{verified ? gemini : "—"}</p>
           <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">gemini</p>
         </div>
       </div>

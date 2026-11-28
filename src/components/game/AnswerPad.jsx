@@ -1,6 +1,29 @@
 import { Bot, HelpCircle, ShieldCheck } from "lucide-react";
 
-export default function AnswerPad({ onAnswer, disabled }) {
+export default function AnswerPad({ onAnswer, disabled, options }) {
+  if (options?.length) {
+    return (
+      <div className="space-y-2.5">
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {options.map((option, index) => (
+            <button
+              key={option.id}
+              type="button"
+              disabled={disabled}
+              onClick={() => onAnswer(option.id)}
+              className="game-btn min-h-[58px] justify-start rounded-[18px] border border-border bg-muted px-4 text-left text-[12.5px] text-foreground hover:bg-muted"
+            >
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary/20 font-mono text-[10px] text-primary">{String.fromCharCode(65 + index)}</span>
+              {option.text}
+            </button>
+          ))}
+        </div>
+        <button type="button" disabled={disabled} onClick={() => onAnswer("unsure")} className="game-btn h-12 w-full rounded-[18px] border border-border bg-muted text-[13px] text-muted-foreground hover:bg-muted">
+          <HelpCircle className="h-4 w-4" /> I&rsquo;m unsure
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="space-y-2.5">
       <div className="grid grid-cols-2 gap-2.5">

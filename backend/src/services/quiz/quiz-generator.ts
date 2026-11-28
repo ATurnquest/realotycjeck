@@ -1,0 +1,240 @@
+import { AppError } from "../../errors/app-error.js";
+import type { AIProvider } from "../../providers/ai-provider.js";
+import type { WebResearchProvider } from "../../providers/web-research-provider.js";
+import type { QuizRepository } from "../../repositories/interfaces.js";
+import type { RuntimeContext } from "../../utils/ids.js";
+import { systemRuntime } from "../../utils/ids.js";
+import {
+  generatedQuizSchema,
+  quizGenerationRequestSchema,
+  type GeneratedQuiz,
+} from "../../validation/schemas.js";
+import type {
+  Quiz,
+  QuizGenerationRequest,
+  QuizQuestion,
+  QuestionProvenance,
+  StoredQuiz,
+  StudentQuiz,
+} from "../../types/quiz.js";
+import type { EvidenceSource } from "../../types/web.js";
+import { CURATED_AI_LITERACY_QUIZ } from "./curated-quiz.js";
+import { toStudentQuiz } from "./quiz-mapper.js";
+
+export interface QuizGeneratorOptions {
+  readonly ai?: AIProvider;
+  readonly web?: WebResearchProvider;
+  readonly repository: QuizRepository;
+  readonly runtime?: RuntimeContext;
+  readonly onProviderError?: (operation: string, error: unknown) => void;
+}
+
+export class QuizGeneratorService {
+  readonly #ai: AIProvider | undefined;
+  readonly #web: WebResearchProvider | undefined;
+  readonly #repository: QuizRepository;
+  readonly #runtime: RuntimeContext;
+  readonly #onProviderError: ((operation: string, error: unknown) => void) | undefined;
+
+  constructor(options: QuizGeneratorOptions) {
+    this.#ai = options.ai;
+    this.#web = options.web;
+    this.#repository = options.repository;
+    this.#runtime = options.runtime ?? systemRuntime;
+    this.#onProviderError = options.onProviderError;
+  }
+
+  async generate(request: QuizGenerationRequest): Promise<StudentQuiz> {
+    const input = quizGenerationRequestSchema.parse(request);
+    const sources = await this.#research(input.topic);
+    let draft: GeneratedQuiz;
+    if (this.#ai === undefined) {
+      draft = this.#fallback(input);
+    } else {
+      try {
+        const response = await this.#ai.generateStructured({
+          schema: generatedQuizSchema,
+          schemaName: "AI literacy quiz",
+          prompt: this.#prompt(input, sources),
+          systemInstruction:
+            "You create evidence-conscious AI literacy assessments. Never infer authorship from style or detector predictions. Use only supplied source IDs and do not invent URLs.",
+          temperature: 0.3,
+        });
+        draft = response.value;
+        this.#validateDraft(draft, input, sources);
+      } catch (error) {
+        this.#onProviderError?.("quiz.generate", error);
+        draft = this.#fallback(input);
+      }
+    }
+
+    const stored = this.#materialize(draft, sources);
+    await this.#repository.save(stored);
+    return toStudentQuiz(stored.quiz);
+  }
+
+  async get(quizId: string): Promise<StudentQuiz> {
+    const stored = await this.#repository.getById(quizId);
+    if (stored === undefined) {
+      throw new AppError({ code: "NOT_FOUND", message: "Quiz not found", statusCode: 404 });
+    }
+    return toStudentQuiz(stored.quiz);
+  }
+
+  async seedFallback(): Promise<StudentQuiz> {
+    const stored = this.#materialize(CURATED_AI_LITERACY_QUIZ, []);
+    await this.#repository.save(stored);
+    return toStudentQuiz(stored.quiz);
+  }
+
+  async #research(topic: string): Promise<readonly EvidenceSource[]> {
+    if (this.#web === undefined) return [];
+    try {
+      const result = await this.#web.search({
+        query: `${topic} documented misinformation examples primary source fact check`,
+        maxResults: 6,
+        fullContent: false,
+      });
+      return result.sources;
+    } catch (error) {
+      this.#onProviderError?.("quiz.research", error);
+      return [];
+    }
+  }
+
+  #prompt(input: QuizGenerationRequest, sources: readonly EvidenceSource[]): string {
+    const evidence = sources.map((source) => ({
+      id: source.id,
+      title: source.title,
+      url: source.url,
+      excerpt: source.excerpt,
+    }));
+    return JSON.stringify({
+      task: "Create an AI literacy quiz",
+      requirements: {
+        topic: input.topic,
+        difficulty: input.difficulty,
+        questionCount: input.questionCount,
+        targetAudience: input.targetAudience,
+        categories: input.categories,
+        rules: [
+          "Every correctChoiceIndex must point to an existing choice.",
+          "Use only source IDs supplied below.",
+          "When evidence is supplied, cite at least one supplied source ID in every fact-checking question.",
+          "Do not use an AI detector prediction or visual/text style as authorship ground truth.",
+          "Authorship questions require team_created, documented_human, or documented_ai provenance.",
+          "If authorship is not established, ask a fact-checking or verification-strategy question instead.",
+        ],
+      },
+      evidence,
+    });
+  }
+
+  #validateDraft(
+    draft: GeneratedQuiz,
+    input: QuizGenerationRequest,
+    sources: readonly EvidenceSource[],
+  ): void {
+    if (draft.questions.length !== input.questionCount) {
+      throw this.#invalid("Generated quiz has the wrong question count");
+    }
+    const sourceIds = new Set(sources.map((source) => source.id));
+    const prompts = new Set<string>();
+    for (const question of draft.questions) {
+      if (question.correctChoiceIndex >= question.choices.length) {
+        throw this.#invalid("A correct answer index is outside the choices array");
+      }
+      if (new Set(question.choices.map((choice) => choice.toLowerCase())).size !== question.choices.length) {
+        throw this.#invalid("Question choices must be unique");
+      }
+      const promptKey = question.prompt.toLowerCase();
+      if (prompts.has(promptKey)) throw this.#invalid("Generated questions must be unique");
+      prompts.add(promptKey);
+      if (!input.categories.includes(question.category)) {
+        throw this.#invalid("Generated question category was not requested");
+      }
+      if (question.difficulty !== input.difficulty) {
+        throw this.#invalid("Generated question difficulty does not match the request");
+      }
+      if (question.sourceIds.some((id) => !sourceIds.has(id))) {
+        throw this.#invalid("Generated question cited an unknown source");
+      }
+      if (
+        (question.category === "image_detection" || question.category === "text_detection") &&
+        question.authorshipBasis === "not_applicable"
+      ) {
+        throw this.#invalid("Authorship questions require established provenance");
+      }
+    }
+  }
+
+  #fallback(input: QuizGenerationRequest): GeneratedQuiz {
+    const eligible = CURATED_AI_LITERACY_QUIZ.questions.filter((question) =>
+      input.categories.includes(question.category),
+    );
+    const pool = eligible.length > 0 ? eligible : CURATED_AI_LITERACY_QUIZ.questions;
+    const questions = Array.from({ length: input.questionCount }, (_, index) => {
+      const base = pool[index % pool.length];
+      if (base === undefined) throw this.#invalid("Fallback quiz is empty");
+      return {
+        ...base,
+        prompt: index < pool.length ? base.prompt : `${base.prompt} (Practice ${index + 1})`,
+        difficulty: input.difficulty,
+      };
+    });
+    return {
+      title: `${input.topic}: AI Literacy Practice`,
+      description: `A curated ${input.difficulty} practice quiz for ${input.targetAudience}.`,
+      questions,
+    };
+  }
+
+  #materialize(
+    draft: GeneratedQuiz,
+    sources: readonly EvidenceSource[],
+  ): StoredQuiz {
+    const quizId = this.#runtime.id();
+    const provenance: QuestionProvenance[] = [];
+    const questions: QuizQuestion[] = draft.questions.map((item) => {
+      const questionId = this.#runtime.id();
+      const choices = item.choices.map((text) => ({ id: this.#runtime.id(), text }));
+      const correctChoice = choices[item.correctChoiceIndex];
+      if (correctChoice === undefined) throw this.#invalid("Correct choice is missing");
+      provenance.push({
+        questionId,
+        sourceIds: item.sourceIds,
+        authorshipBasis: item.authorshipBasis,
+        notes: item.provenanceNotes,
+      });
+      return {
+        id: questionId,
+        kind: item.kind,
+        prompt: item.prompt,
+        choices,
+        correctChoiceId: correctChoice.id,
+        explanation: item.explanation,
+        topic: item.topic,
+        difficulty: item.difficulty,
+        category: item.category,
+        ...(item.sourceIds.length > 0 ? { sourceIds: item.sourceIds } : {}),
+      };
+    });
+    const quiz: Quiz = {
+      id: quizId,
+      title: draft.title,
+      description: draft.description,
+      questions,
+      createdAt: this.#runtime.now().toISOString(),
+      version: 1,
+    };
+    return { quiz, provenance, sources: [...sources] };
+  }
+
+  #invalid(message: string): AppError {
+    return new AppError({
+      code: "PROVIDER_RESPONSE_INVALID",
+      message,
+      statusCode: 502,
+    });
+  }
+}
