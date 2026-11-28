@@ -7,7 +7,7 @@ import { saveRound } from "@/lib/gameStore";
 export const Route = createFileRoute("/play/$mode")({
   ssr: false,
   beforeLoad: ({ params }) => { if (params.mode === "classroom") throw redirect({ to: "/" }); },
-  head: () => ({ meta: [{ title: "Playing · RealityCheck" }] }),
+  head: () => ({ meta: [{ title: "Playing · Outwit" }] }),
   component: PlayPage,
 });
 

@@ -1,7 +1,7 @@
 export default function SiteFooter() {
   return (
     <footer className="site-footer">
-      <p>RealityCheck</p>
+      <p>Outwit</p>
     </footer>
   );
 }

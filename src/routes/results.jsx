@@ -11,7 +11,7 @@ export const Route = createFileRoute("/results")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Round results · RealityCheck" },
+      { title: "Round results · Outwit" },
       { name: "description", content: "Your score, the tells you missed and the badges you unlocked." },
     ],
   }),

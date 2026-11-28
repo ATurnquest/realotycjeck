@@ -8,7 +8,7 @@ import { useGame, todayKey } from "@/lib/gameStore";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RealityCheck — spot the fake, learn the tell" },
+      { title: "Outwit — spot the fake, learn the tell" },
       { name: "description", content: "Play quick challenges and learn to spot AI-generated media." },
     ],
   }),

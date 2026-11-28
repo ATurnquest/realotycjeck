@@ -12,7 +12,7 @@ export default function SiteHeader() {
       <div className="site-header-inner mx-auto max-w-5xl">
         <Link to="/" className="site-brand">
           <span><Eye size={22} aria-hidden="true" /></span>
-          RealityCheck
+          Outwit
         </Link>
         <nav aria-label="Main navigation">
           {NAV.map(({ to, label }) => (

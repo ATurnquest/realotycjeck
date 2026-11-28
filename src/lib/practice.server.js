@@ -30,7 +30,7 @@ const playable = provenance
     tell: "Check the creation record",
     visualLesson: lessonFor(item, imageFiles[`../../backend/assets/${item.file}`]),
     explanation: item.explanation,
-    source: item.url || "Origin attested by the RealityCheck team; no public source link supplied.",
+    source: item.url || "Origin attested by the Outwit team; no public source link supplied.",
     sources: item.url ? [{ id: `source-${item.file}`, title: item.title, url: item.url }] : [],
   }));
 

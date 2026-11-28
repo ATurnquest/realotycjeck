@@ -9,7 +9,7 @@ export const Route = createFileRoute("/evidence")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Evidence investigation · RealityCheck" },
+      { title: "Evidence investigation · Outwit" },
       { name: "description", content: "Investigate a factual claim using cited web evidence." },
     ],
   }),
@@ -46,7 +46,7 @@ function EvidencePage() {
           <p className="eyebrow">Evidence lab</p>
           <h1 className="mt-2 text-2xl font-semibold text-foreground">Investigate a claim</h1>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
-            RealityCheck searches for evidence, cites its sources, and explains what the evidence can support.
+            Outwit searches for evidence, cites its sources, and explains what the evidence can support.
           </p>
         </div>
 

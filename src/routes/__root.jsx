@@ -12,11 +12,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RealityCheck — spot the fake, learn the tell" },
+      { title: "Outwit — spot the fake, learn the tell" },
       {
         name: "description",
         content:
-          "RealityCheck is a fast, game-like AI literacy trainer: swipe to call AI-generated, authentic or unsure, and learn the signal behind every answer.",
+          "Outwit is a fast, game-like AI literacy trainer: swipe to call AI-generated, authentic or unsure, and learn the signal behind every answer.",
       },
       { name: "theme-color", content: "#f8f6ff" },
     ],

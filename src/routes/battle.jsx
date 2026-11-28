@@ -10,7 +10,7 @@ export const Route = createFileRoute("/battle")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Human vs. AI · RealityCheck" },
+      { title: "Human vs. AI · Outwit" },
       { name: "description", content: "You against Gemini, round by round." },
     ],
   }),

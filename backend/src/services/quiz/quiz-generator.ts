@@ -123,7 +123,7 @@ export class QuizGeneratorService {
         prompt: "How was this image made?",
         choices: authenticFirst ? ["Authentic", "AI-generated"] : ["AI-generated", "Authentic"],
         correctChoiceIndex: (image.verdict === "human") === authenticFirst ? 0 : 1,
-        explanation: image.url ? image.explanation : `${image.explanation} Origin attested by the RealityCheck team; no public source link supplied.`,
+        explanation: image.url ? image.explanation : `${image.explanation} Origin attested by the Outwit team; no public source link supplied.`,
         topic: "Image provenance",
         difficulty: input.difficulty,
         category: "image_detection" as const,
