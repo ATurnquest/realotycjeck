@@ -20,7 +20,7 @@ export const startPractice = createServerFn({ method: "GET" })
     if (!config) return null;
     return {
       ...config,
-      challenges: config.challenges.map(({ verdict: _verdict, tell: _tell, explanation: _explanation, source: _source, sources: _sources, ...challenge }) => challenge),
+      challenges: config.challenges.map(({ verdict: _verdict, tell: _tell, explanation: _explanation, source: _source, sources: _sources, visualLesson: _visualLesson, ...challenge }) => challenge),
     };
   });
 
@@ -41,6 +41,7 @@ export const gradePractice = createServerFn({ method: "POST" })
       correct: data.choice === verdict,
       points: data.choice === "timeout" ? 0 : pointsFor({ ...data, verdict }),
       source: challenge.source,
+      ...(challenge.visualLesson ? { visualLesson: challenge.visualLesson } : {}),
       ...(challenge.sources?.length ? { sources: challenge.sources } : {}),
     };
   });

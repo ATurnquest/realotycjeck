@@ -155,7 +155,7 @@ export default function RoundScreen({ config, onFinish }) {
       </div>
 
       {revealed && current && (
-        <RevealSheet round={current} isLast={index + 1 >= challenges.length} onNext={next} battle={battle} busy={finishing} />
+        <RevealSheet round={current} imageUrl={challenge.media?.imageUrl} isLast={index + 1 >= challenges.length} onNext={next} battle={battle} busy={finishing} />
       )}
     </div>
   );

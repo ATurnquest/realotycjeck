@@ -44,6 +44,7 @@ export function submissionToRound({ challenge, choice, submission, ai, aiUnavail
     points,
     tell: challenge.topic,
     explanation: submission.reveal.explanation,
+    visualLesson: submission.reveal.visualLesson,
     correctAnswerText: correct?.text || "Answer unavailable",
     sources: submission.reveal.sourceCitations,
     source: submission.reveal.sourceCitations[0]?.url || "No public source link is attached; see the creation record or explanation above.",

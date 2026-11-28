@@ -1,5 +1,6 @@
 import type { EntityId, IsoDateTime } from "./common.js";
 import type { EvidenceSource } from "./web.js";
+import type { ImageLesson } from "../services/quiz/image-lesson.js";
 
 export type QuizDifficulty = "beginner" | "intermediate" | "advanced";
 export type QuizQuestionKind = "single_choice" | "true_false";
@@ -25,6 +26,7 @@ export interface QuizQuestion {
   readonly difficulty: QuizDifficulty;
   readonly category: QuizQuestionCategory;
   readonly imageUrl?: string;
+  readonly visualLesson?: ImageLesson;
   readonly sourceIds?: readonly EntityId[];
 }
 
@@ -103,6 +105,7 @@ export interface SubmittedAnswer {
 export interface AnswerReveal {
   readonly correctChoiceId: EntityId;
   readonly explanation: string;
+  readonly visualLesson?: ImageLesson;
   readonly sourceCitations: readonly Omit<EvidenceSource, "content">[];
 }
 

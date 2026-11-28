@@ -8,7 +8,7 @@ const TONES = {
   wrong: { border: "border-rose-400/40", bg: "bg-rose-500/15", text: "text-rose-700", Icon: X },
 };
 
-export default function RevealSheet({ round, isLast, onNext, battle, busy }) {
+export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, busy }) {
   const reduceMotion = useReducedMotion();
   const timeout = round.choice === "timeout";
   const tone = TONES[round.correct ? "correct" : timeout ? "wrong" : round.choice === "unsure" ? "unsure" : "wrong"];
@@ -70,9 +70,39 @@ export default function RevealSheet({ round, isLast, onNext, battle, busy }) {
           </p>
         )}
 
+        {imageUrl && (
+          <section className="mt-4 space-y-3 rounded-2xl border border-border bg-muted p-3.5">
+            <div>
+              <p className="eyebrow">The tell</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">Inspect the exact image you just answered.</p>
+            </div>
+            <a href={imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-background" aria-label="View full quiz image">
+              <img src={imageUrl} alt="The quiz image for visual inspection" className="mx-auto max-h-[36vh] w-full object-contain" />
+            </a>
+            {round.visualLesson ? (
+              <>
+                <p className="text-[11px] font-medium text-muted-foreground">Gemini visual guidance · possible clues, not proof</p>
+                {round.visualLesson.clues.length ? round.visualLesson.clues.map((clue, index) => (
+                  <div key={index} className="rounded-xl border border-border bg-card p-3">
+                    <p className="text-[13px] font-semibold text-foreground">{index + 1}. {clue.location}</p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{clue.observation}</p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-foreground"><strong>What to check:</strong> {clue.check}</p>
+                  </div>
+                )) : <p className="text-[12px] text-muted-foreground">No distinctive visual clue was identified.</p>}
+                <div className="rounded-xl border border-primary/20 bg-primary/[0.08] p-3">
+                  <p className="text-[12px] font-semibold text-foreground">Apply this to other images</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{round.visualLesson.transferTip}</p>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">{round.visualLesson.limitation} Appearance alone cannot establish authorship.</p>
+              </>
+            ) : (
+              <p className="text-[12px] leading-relaxed text-muted-foreground">An image-specific analysis is not available yet. Inspect details, lighting and context, and compare the original with reliable references. Appearance alone cannot establish authorship.</p>
+            )}
+          </section>
+        )}
         <div className="mt-4 rounded-2xl border border-border bg-muted p-3.5">
-          <p className="eyebrow">The tell</p>
-          <p className="mt-1 text-[13px] font-medium text-foreground">{round.tell}</p>
+          <p className="eyebrow">{imageUrl ? "How we know" : "Explanation"}</p>
+          {!imageUrl && <p className="mt-1 text-[13px] font-medium text-foreground">{round.tell}</p>}
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{round.explanation}</p>
         </div>
 

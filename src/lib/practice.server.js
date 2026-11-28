@@ -1,4 +1,15 @@
 import provenance from "../../backend/assets/image-provenance.json";
+import lessons from "../../backend/assets/image-lessons.json";
+import { createHash } from "node:crypto";
+import { Buffer } from "node:buffer";
+
+function lessonFor(item, imageUrl) {
+  const entry = lessons[item.file];
+  const base64 = imageUrl.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/u)?.[1];
+  if (!entry || !base64 || entry.verdict !== item.verdict) return undefined;
+  const digest = createHash("sha256").update(Buffer.from(base64, "base64")).digest("hex");
+  return digest === entry.sha256 ? entry.lesson : undefined;
+}
 
 const imageFiles = import.meta.glob("../../backend/assets/scene-*.jpg", { eager: true, query: "?inline", import: "default" });
 // Only use images with an explicit creation record and an existing asset.
@@ -17,6 +28,7 @@ const playable = provenance
     difficulty: "Medium",
     media: { imageUrl: imageFiles[`../../backend/assets/${item.file}`] },
     tell: "Check the creation record",
+    visualLesson: lessonFor(item, imageFiles[`../../backend/assets/${item.file}`]),
     explanation: item.explanation,
     source: item.url || "Origin attested by the RealityCheck team; no public source link supplied.",
     sources: item.url ? [{ id: `source-${item.file}`, title: item.title, url: item.url }] : [],

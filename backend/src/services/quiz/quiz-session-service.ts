@@ -108,6 +108,7 @@ export class QuizSessionService {
       reveal: {
         correctChoiceId: question.correctChoiceId,
         explanation: question.explanation,
+        ...(question.visualLesson ? { visualLesson: question.visualLesson } : {}),
         sourceCitations: stored.sources
           .filter((source) => question.sourceIds?.includes(source.id))
           .map(({ content: _content, ...source }) => source),

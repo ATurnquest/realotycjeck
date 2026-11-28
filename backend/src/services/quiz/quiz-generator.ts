@@ -23,6 +23,11 @@ import type {
 import type { EvidenceSource } from "../../types/web.js";
 import { CURATED_AI_LITERACY_QUIZ } from "./curated-quiz.js";
 import { toStudentQuiz } from "./quiz-mapper.js";
+import { readImageLessons, matchingImageLesson, type ImageLesson } from "./image-lesson.js";
+
+type MaterializableQuiz = Omit<GeneratedQuiz, "questions"> & {
+  questions: readonly (GeneratedQuiz["questions"][number] & { imageUrl?: string; visualLesson?: ImageLesson })[];
+};
 
 const imageAssets = new URL("../../../assets/", import.meta.url);
 const documentedImages = z.array(z.object({
@@ -108,7 +113,10 @@ export class QuizGeneratorService {
         retrievedAt: fetchedAt,
       }] : [];
     });
+    const lessons = readImageLessons();
     const imageQuestions = images.map((image, index) => {
+      const bytes = readFileSync(new URL(image.file, imageAssets));
+      const visualLesson = matchingImageLesson(lessons, image.file, image.verdict, bytes);
       const authenticFirst = randomInt(2) === 0;
       return {
         kind: "single_choice" as const,
@@ -122,7 +130,8 @@ export class QuizGeneratorService {
         authorshipBasis: image.verdict === "human" ? "documented_human" as const : "documented_ai" as const,
         provenanceNotes: image.explanation,
         sourceIds: imageSourceIds.slice(index, index + 1).filter((id): id is string => id !== undefined),
-        imageUrl: `data:image/jpeg;base64,${readFileSync(new URL(image.file, imageAssets)).toString("base64")}`,
+        imageUrl: `data:image/jpeg;base64,${bytes.toString("base64")}`,
+        ...(visualLesson ? { visualLesson } : {}),
       };
     });
     if (imageQuestions.length === 2 && randomInt(2) === 0) imageQuestions.reverse();
@@ -254,7 +263,7 @@ export class QuizGeneratorService {
   }
 
   #materialize(
-    draft: GeneratedQuiz,
+    draft: MaterializableQuiz,
     sources: readonly EvidenceSource[],
   ): StoredQuiz {
     const quizId = this.#runtime.id();
@@ -280,7 +289,8 @@ export class QuizGeneratorService {
         topic: item.topic,
         difficulty: item.difficulty,
         category: item.category,
-        ...("imageUrl" in item && typeof item.imageUrl === "string" ? { imageUrl: item.imageUrl } : {}),
+        ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
+        ...(item.visualLesson ? { visualLesson: item.visualLesson } : {}),
         ...(item.sourceIds.length > 0 ? { sourceIds: item.sourceIds } : {}),
       };
     });

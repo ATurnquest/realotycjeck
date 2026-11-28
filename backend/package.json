@@ -14,7 +14,8 @@
     "smoke:integrations": "npm run build && node --env-file-if-exists=.env dist/cli/smoke-integrations.js",
     "smoke:nimble": "npm run build && node --env-file-if-exists=.env dist/cli/smoke-nimble.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test --test-isolation=none \"dist/**/*.test.js\""
+    "test": "npm run build && node --test --test-isolation=none \"dist/**/*.test.js\"",
+    "analyze:images": "npm run build && node --env-file-if-exists=.env dist/cli/analyze-images.js"
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
