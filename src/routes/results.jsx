@@ -25,11 +25,11 @@ function ResultsPage() {
     return (
       <PageShell>
         <div className="panel mx-auto max-w-md p-6 text-center">
-          <p className="font-heading text-lg font-semibold text-white">No round finished yet</p>
-          <p className="mt-1.5 text-[12.5px] text-white/55">Play a round and your breakdown lands here.</p>
+          <p className="font-heading text-lg font-semibold text-foreground">No round finished yet</p>
+          <p className="mt-1.5 text-[12.5px] text-muted-foreground">Play a round and your breakdown lands here.</p>
           <Link
             to="/play/spot"
-            className="game-btn mt-5 h-12 w-full rounded-[16px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[14px] text-white"
+            className="game-btn mt-5 h-12 w-full rounded-[16px] bg-primary text-[14px] text-primary-foreground"
           >
             Play Spot It
           </Link>
@@ -48,7 +48,7 @@ function ResultsPage() {
         <div className="panel p-4 animate-fade-up animate-delay-1">
           <div className="flex items-center justify-between">
             <p className="eyebrow">Round recap</p>
-            <span className="text-[9px] uppercase tracking-[0.14em] text-white/30">your call</span>
+            <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">your call</span>
           </div>
           <ul className="mt-3 space-y-2">
             {result.rounds.map((round, index) => (
@@ -60,7 +60,7 @@ function ResultsPage() {
         <div className="panel p-4 animate-fade-up animate-delay-2">
           <div className="flex items-center justify-between">
             <p className="eyebrow">Badges</p>
-            <span className="text-[9px] uppercase tracking-[0.14em] text-white/30">{game.games} rounds played</span>
+            <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">{game.games} rounds played</span>
           </div>
           <div className="mt-3">
             <BadgeGrid game={game} />
@@ -70,13 +70,13 @@ function ResultsPage() {
         <div className="flex gap-2 animate-fade-up animate-delay-2">
           <Link
             to={`/play/${result.mode}`}
-            className="game-btn h-14 flex-1 rounded-[18px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[14px] text-white glow"
+            className="game-btn h-14 flex-1 rounded-[18px] bg-primary text-[14px] text-primary-foreground glow"
           >
             <RotateCcw className="h-4 w-4" /> Play again
           </Link>
           <Link
             to="/play/daily"
-            className="game-btn h-14 flex-1 rounded-[18px] border border-white/15 bg-white/[0.05] text-[14px] text-white/80 hover:bg-white/[0.09]"
+            className="game-btn h-14 flex-1 rounded-[18px] border border-border bg-muted text-[14px] text-foreground hover:bg-muted"
           >
             <Sparkles className="h-4 w-4 text-primary" /> Daily challenge
           </Link>

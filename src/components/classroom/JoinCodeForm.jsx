@@ -26,17 +26,17 @@ export default function JoinCodeForm({ onJoin, busy, error, initialCode }) {
         placeholder="ABC123"
         autoComplete="off"
         inputMode="text"
-        className="mt-2.5 w-full rounded-2xl border border-white/12 bg-white/[0.05] py-4 text-center font-mono text-2xl uppercase tracking-[0.35em] text-white placeholder:text-white/20 focus:border-primary/60 focus:outline-none"
+        className="mt-2.5 w-full rounded-2xl border border-border bg-muted py-4 text-center font-mono text-2xl uppercase tracking-[0.35em] text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none"
       />
 
       {(localError || error) && (
-        <p className="mt-2.5 text-center text-[12px] text-rose-300">{localError || error}</p>
+        <p className="mt-2.5 text-center text-[12px] text-rose-700">{localError || error}</p>
       )}
 
       <button
         type="submit"
         disabled={busy}
-        className="game-btn mt-4 h-14 w-full rounded-[18px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[15px] text-white glow"
+        className="game-btn mt-4 h-14 w-full rounded-[18px] bg-primary text-[15px] text-primary-foreground glow"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
         {busy ? "Finding game" : "Join game"}

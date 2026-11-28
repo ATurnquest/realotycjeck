@@ -3,36 +3,29 @@ import QuizImage from "../QuizImage";
 
 export default function VideoMock({ media }) {
   return (
-    <QuizImage
-      src={media.imageUrl}
-      alt=""
-      overlay={
-        <>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/40" />
-
-          <span className="absolute left-3 top-3 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] text-white/80">
-            {media.duration}
-          </span>
-
-          <span className="absolute inset-0 grid place-items-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-white/15 ring-1 ring-white/40 backdrop-blur-sm">
-              <Play className="ml-0.5 h-6 w-6 fill-white text-white" />
+    <div>
+      <QuizImage
+        src={media.imageUrl}
+        alt=""
+        className="min-h-32"
+        overlay={
+          <div className="absolute inset-0 flex items-start justify-between bg-black/20 p-3">
+            <span className="rounded-md bg-black/70 px-2 py-1 font-mono text-xs text-white">
+              {media.duration}
             </span>
-          </span>
-
-          <div className="absolute inset-x-3 bottom-3">
-            <p className="text-[13px] leading-snug text-white/90">{media.caption}</p>
-            <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-white/55">
-              <span>{media.handle}</span>
-              <span>·</span>
-              <span>{media.views} views</span>
-            </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/25">
-              <div className="h-full w-1/3 rounded-full bg-white/85" />
-            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-black/60 text-white ring-1 ring-white/60">
+              <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+            </span>
           </div>
-        </>
-      }
-    />
+        }
+      />
+      <div className="space-y-2 p-4">
+        <p className="text-sm font-semibold">{media.caption}</p>
+        <p className="text-xs text-muted-foreground">{media.handle} · {media.views} views</p>
+        <div className="h-1 rounded-full bg-muted">
+          <div className="h-full w-1/3 rounded-full bg-primary" />
+        </div>
+      </div>
+    </div>
   );
 }

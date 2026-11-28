@@ -5,10 +5,10 @@ export default function BattleBoard({ you, gemini }) {
   const behind = you < gemini;
   const message = lead ? "Human takes the lead!" : behind ? "Gemini pulls ahead!" : "It's tied!";
   const tone = lead
-    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-700"
     : behind
-      ? "border-rose-400/40 bg-rose-500/15 text-rose-200"
-      : "border-amber-400/40 bg-amber-500/15 text-amber-200";
+      ? "border-rose-400/40 bg-rose-500/15 text-rose-700"
+      : "border-amber-400/40 bg-amber-500/15 text-amber-700";
 
   return (
     <section className="panel-strong relative overflow-hidden p-6 text-center">
@@ -19,21 +19,21 @@ export default function BattleBoard({ you, gemini }) {
 
       <div className="relative mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div>
-          <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#a97bff] to-[#5b4bff] font-heading text-[11px] font-bold text-white">
+          <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-primary font-heading text-[11px] font-bold text-primary-foreground">
             YOU
           </span>
-          <p className="mt-2 font-heading text-4xl font-bold text-white animate-pop">{you}</p>
-          <p className="text-[9px] uppercase tracking-[0.18em] text-white/40">human</p>
+          <p className="mt-2 font-heading text-4xl font-bold text-foreground animate-pop">{you}</p>
+          <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">human</p>
         </div>
 
-        <span className="font-heading text-[11px] uppercase tracking-[0.2em] text-white/25">vs</span>
+        <span className="font-heading text-[11px] uppercase tracking-[0.2em] text-muted-foreground">vs</span>
 
         <div>
-          <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-white/15 bg-white/[0.07] text-white/70">
+          <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-border bg-muted text-muted-foreground">
             <Bot className="h-5 w-5" />
           </span>
-          <p className="mt-2 font-heading text-4xl font-bold text-white/80 animate-pop">{gemini}</p>
-          <p className="text-[9px] uppercase tracking-[0.18em] text-white/40">gemini</p>
+          <p className="mt-2 font-heading text-4xl font-bold text-foreground animate-pop">{gemini}</p>
+          <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">gemini</p>
         </div>
       </div>
 

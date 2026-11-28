@@ -7,16 +7,16 @@ export default function Hud({ index, total, timeLeft, score, streak, battle }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="chip font-mono">
           {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
 
         {battle ? (
-          <div className="flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold">
+          <div className="flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-[11px] font-semibold">
             <span className="text-primary">YOU {battle.you}</span>
-            <span className="text-white/25">vs</span>
-            <span className="text-white/60">GEMINI {battle.gemini}</span>
+            <span className="text-muted-foreground">vs</span>
+            <span className="text-muted-foreground">GEMINI {battle.gemini}</span>
           </div>
         ) : (
           <span className="chip">
@@ -25,16 +25,16 @@ export default function Hud({ index, total, timeLeft, score, streak, battle }) {
         )}
 
         <div className="flex items-center gap-2">
-          <span className={`chip ${danger ? "border-rose-400/40 bg-rose-500/15 text-rose-200" : ""}`}>
+          <span className={`chip ${danger ? "border-rose-400/40 bg-rose-500/15 text-rose-700" : ""}`}>
             <Clock className="h-3 w-3" /> {formatClock(timeLeft)}
           </span>
-          <span className={`chip ${streak >= 3 ? "border-amber-300/40 bg-amber-400/10 text-amber-200" : ""}`}>
-            <Flame className={`h-3 w-3 ${streak >= 3 ? "text-amber-300" : "text-white/40"}`} /> {streak}
+          <span className="chip border-amber-300/40 bg-amber-100 text-amber-800">
+            <Flame className="h-3 w-3 text-amber-700" /> {streak}
           </span>
         </div>
       </div>
 
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-gradient-to-r from-[#a97bff] to-[#5b4bff] transition-all duration-500"
           style={{ width: `${progress}%` }}
