@@ -1,16 +1,73 @@
+
 [
   {
     "file": "scene-01.jpg",
     "verdict": "human",
-    "title": "NASA Johnson Space Center · The Blue Marble",
+    "title": "NASA Blue Marble",
     "url": "https://science.nasa.gov/resource/the-blue-marble/",
-    "explanation": "NASA documents this as Apollo 17 photograph AS17-148-22727, taken on December 7, 1972. The mission archive establishes its origin."
+    "explanation": "Taken during the Apollo 17 mission in 1972."
   },
   {
     "file": "scene-02.jpg",
     "verdict": "ai",
-    "title": "Wikimedia Commons · Apple Intelligence Image Playground (CC0)",
+    "title": "AI-generated landscape",
     "url": "https://commons.wikimedia.org/wiki/File:AppleIntelligenceLandscape.jpg",
-    "explanation": "The uploader documented creating this landscape with Apple Intelligence Image Playground and published the prompt. The creation record establishes its origin."
+    "explanation": "Generated using Apple Intelligence Image Playground."
+  },
+  {
+    "file": "scene-03.jpg",
+    "verdict": "human",
+    "title": "Brown bear photograph",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "Authentic photograph verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-04.jpg",
+    "verdict": "human",
+    "title": "Coastal landscape photograph",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "Authentic photograph verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-05.jpg",
+    "verdict": "human",
+    "title": "Mountain nature photograph",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "Authentic photograph verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-06.jpg",
+    "verdict": "human",
+    "title": "Mountain sunset photograph",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "Authentic photograph verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-07.jpg",
+    "verdict": "human",
+    "title": "Owl photograph",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "Authentic photograph verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-08.jpg",
+    "verdict": "ai",
+    "title": "Leopard image",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "AI-generated image verified by the RealityCheck team."
+  },
+  {
+    "file": "scene-09.jpg",
+    "verdict": "ai",
+    "title": "Red and white bird image",
+    "url": null,
+    "verifiedByTeam": true,
+    "explanation": "AI-generated image verified by the RealityCheck team."
   }
 ]
