@@ -45,8 +45,8 @@ function ClassroomPage() {
       <div className="mx-auto w-full max-w-md">
         <div className="animate-fade-up">
           <p className="eyebrow">Classroom mode</p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">Build a class game</h1>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/55">
+          <h1 className="mt-2 text-2xl font-semibold text-foreground">Build a class game</h1>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
             Pick a topic and difficulty. The rounds are ready. Share the code and the class plays instantly.
           </p>
         </div>
@@ -55,10 +55,10 @@ function ClassroomPage() {
           {room ? <ShareCard room={room} onNew={() => setRoom(null)} /> : <SetupForm onGenerate={generate} busy={busy} />}
         </div>
 
-        {error && <p className="mt-3 text-center text-[12px] text-rose-300">{error}</p>}
+        {error && <p className="mt-3 text-center text-[12px] text-rose-700">{error}</p>}
 
         <div className="panel mt-3 p-4 text-center animate-fade-up animate-delay-2">
-          <p className="text-[11.5px] text-white/50">Students open the join screen and type the code.</p>
+          <p className="text-[11.5px] text-muted-foreground">Students open the join screen and type the code.</p>
           <Link to="/join" className="mt-2 inline-flex items-center gap-1 text-[11.5px] text-primary hover:underline">
             Open join screen <ArrowRight className="h-3 w-3" />
           </Link>

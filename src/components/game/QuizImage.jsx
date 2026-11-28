@@ -13,7 +13,7 @@ export default function QuizImage({ src, alt = "Quiz image", overlay = null, cla
 
   return (
     <div
-      className={`relative flex aspect-[4/3] max-h-[40vh] w-full items-center justify-center overflow-hidden bg-[#080A16] ${className}`}
+      className={`relative flex aspect-[4/3] max-h-[40vh] w-full items-center justify-center overflow-hidden bg-secondary ${className}`}
     >
       {hasImage ? (
         <Image
@@ -24,10 +24,10 @@ export default function QuizImage({ src, alt = "Quiz image", overlay = null, cla
         />
       ) : (
         <div className="flex flex-col items-center gap-2 px-6 text-center">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05]">
-            <ImageIcon className="h-5 w-5 text-white/40" />
+          <span className="grid h-11 w-11 place-items-center rounded-2xl border border-border bg-muted">
+            <ImageIcon className="h-5 w-5 text-muted-foreground" />
           </span>
-          <p className="text-[12px] font-medium text-white/45">Image placeholder</p>
+          <p className="text-[12px] font-medium text-muted-foreground">Image placeholder</p>
         </div>
       )}
       {overlay}

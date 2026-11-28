@@ -8,7 +8,7 @@ export default function MediaCard({ challenge }) {
   const { kind, media } = challenge;
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-white/10 bg-[#0A0C1A] shadow-[0_30px_90px_-45px_rgba(139,92,246,0.9)]">
+    <div className="overflow-hidden rounded-[26px] border border-border bg-card shadow-sm">
       {kind === "post" && <PostMock media={media} />}
       {kind === "image" && <QuizImage src={media.imageUrl} />}
       {kind === "video" && <VideoMock media={media} />}

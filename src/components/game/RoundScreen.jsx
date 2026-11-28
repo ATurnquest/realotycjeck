@@ -90,10 +90,10 @@ export default function RoundScreen({ config, onFinish }) {
 
       <div className="mt-5 flex items-center justify-between gap-3">
         <span className="eyebrow">{challenge.label}</span>
-        <span className="truncate text-[11px] text-white/35">{config.title}</span>
+        <span className="truncate text-[11px] text-muted-foreground">{config.title}</span>
       </div>
 
-      <h1 className="mt-1.5 text-xl font-semibold text-white sm:text-2xl">{challenge.prompt}</h1>
+      <h1 className="mt-1.5 text-xl font-semibold text-foreground sm:text-2xl">{challenge.prompt}</h1>
 
       <div className="mt-3.5">
         <SwipeCard disabled={revealed} onSwipe={answer}>

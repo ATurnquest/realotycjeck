@@ -10,10 +10,10 @@ function Chip({ active, children, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-3 py-1.5 text-[12px] transition-colors ${
+      className={`min-h-11 rounded-full border px-3 text-sm transition-colors ${
         active
-          ? "border-primary/60 bg-primary/20 text-white"
-          : "border-white/12 bg-white/[0.04] text-white/60 hover:bg-white/[0.08]"
+          ? "border-primary/60 bg-primary/20 text-foreground"
+          : "border-border bg-muted text-muted-foreground hover:bg-secondary"
       }`}
     >
       {children}
@@ -53,7 +53,7 @@ export default function SetupForm({ onGenerate, busy }) {
         type="button"
         disabled={busy}
         onClick={() => onGenerate({ topic, difficulty, count })}
-        className="game-btn mt-6 h-14 w-full rounded-[18px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[15px] text-white glow"
+        className="game-btn mt-6 h-14 w-full rounded-[18px] bg-primary text-[15px] text-primary-foreground glow"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         {busy ? "Building game" : "Generate game"}

@@ -54,11 +54,11 @@ function JoinPage() {
     <PageShell>
       <div className="mx-auto w-full max-w-md">
         <div className="text-center animate-fade-up">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#a97bff] to-[#5b4bff] text-white glow">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground glow">
             <Users className="h-5 w-5" />
           </span>
-          <h1 className="mt-4 text-2xl font-semibold text-white">Join a class game</h1>
-          <p className="mt-1.5 text-[12.5px] text-white/55">Ask your teacher for the code. No account needed.</p>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground">Join a class game</h1>
+          <p className="mt-1.5 text-[12.5px] text-muted-foreground">Ask your teacher for the code. No account needed.</p>
         </div>
 
         <div className="mt-6 animate-fade-up animate-delay-1">
@@ -67,12 +67,12 @@ function JoinPage() {
 
         <div className="panel mt-3 flex items-center justify-between gap-3 p-4 animate-fade-up animate-delay-2">
           <div>
-            <p className="text-[12.5px] font-medium text-white">Teaching this?</p>
-            <p className="text-[11px] text-white/45">Build a game in three taps.</p>
+            <p className="text-[12.5px] font-medium text-foreground">Teaching this?</p>
+            <p className="text-[11px] text-muted-foreground">Build a game in three taps.</p>
           </div>
           <Link
             to="/classroom"
-            className="game-btn h-10 shrink-0 rounded-xl border border-white/12 px-3 text-[11.5px] text-white/75 hover:bg-white/[0.06]"
+            className="game-btn h-10 shrink-0 rounded-xl border border-border px-3 text-[11.5px] text-foreground hover:bg-muted"
           >
             Create <ArrowRight className="h-3.5 w-3.5" />
           </Link>

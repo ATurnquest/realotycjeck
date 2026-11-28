@@ -8,9 +8,9 @@ export default function AnswerPad({ onAnswer, disabled }) {
           type="button"
           disabled={disabled}
           onClick={() => onAnswer("ai")}
-          className="game-btn h-[68px] flex-col gap-1 rounded-[22px] border border-rose-400/25 bg-gradient-to-b from-rose-500/25 to-rose-500/5 text-white hover:border-rose-400/50"
+          className="game-btn h-[68px] flex-col gap-1 rounded-[22px] border border-[#efb6bf] bg-[#ffd8dc] text-[#912c43] shadow-[inset_0_-3px_#efb6bf]"
         >
-          <Bot className="h-5 w-5 text-rose-200" />
+          <Bot className="h-5 w-5 text-rose-700" />
           <span className="text-[13px]">AI-generated</span>
         </button>
 
@@ -18,9 +18,9 @@ export default function AnswerPad({ onAnswer, disabled }) {
           type="button"
           disabled={disabled}
           onClick={() => onAnswer("human")}
-          className="game-btn h-[68px] flex-col gap-1 rounded-[22px] border border-emerald-400/25 bg-gradient-to-b from-emerald-500/25 to-emerald-500/5 text-white hover:border-emerald-400/50"
+          className="game-btn h-[68px] flex-col gap-1 rounded-[22px] border border-[#a2d8bb] bg-[#d0f5df] text-[#19603f] shadow-[inset_0_-3px_#a2d8bb]"
         >
-          <ShieldCheck className="h-5 w-5 text-emerald-200" />
+          <ShieldCheck className="h-5 w-5 text-emerald-700" />
           <span className="text-[13px]">Authentic</span>
         </button>
       </div>
@@ -29,12 +29,12 @@ export default function AnswerPad({ onAnswer, disabled }) {
         type="button"
         disabled={disabled}
         onClick={() => onAnswer("unsure")}
-        className="game-btn h-12 w-full rounded-[18px] border border-white/12 bg-white/[0.05] text-[13px] text-white/70 hover:bg-white/[0.09]"
+        className="game-btn h-12 w-full rounded-[18px] border border-border bg-muted text-[13px] text-muted-foreground hover:bg-muted"
       >
         <HelpCircle className="h-4 w-4" /> I'm unsure
       </button>
 
-      <p className="text-center text-[10px] uppercase tracking-[0.18em] text-white/25">
+      <p className="text-center text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
         Swipe left for AI · right for real
       </p>
     </div>

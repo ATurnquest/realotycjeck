@@ -29,7 +29,7 @@ function PlayPage() {
   return (
     <PageShell>
       <div className="mx-auto mb-4 flex w-full max-w-xl items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-1 text-[12px] text-white/45 transition-colors hover:text-white">
+        <Link to="/" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary">
           <ChevronLeft className="h-4 w-4" /> Exit
         </Link>
         <span className="chip">{LABELS[mode] || "Spot It"}</span>

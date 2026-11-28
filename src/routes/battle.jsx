@@ -25,11 +25,11 @@ function BattlePage() {
       <PageShell>
         <div className="panel mx-auto max-w-md p-6 text-center">
           <Bot className="mx-auto h-6 w-6 text-primary" />
-          <p className="mt-3 font-heading text-lg font-semibold text-white">No battle yet</p>
-          <p className="mt-1.5 text-[12.5px] text-white/55">Take on Gemini over six cards and see who reads the signals better.</p>
+          <p className="mt-3 font-heading text-lg font-semibold text-foreground">No battle yet</p>
+          <p className="mt-1.5 text-[12.5px] text-muted-foreground">Take on Gemini over six cards and see who reads the signals better.</p>
           <Link
             to="/play/human"
-            className="game-btn mt-5 h-12 w-full rounded-[16px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[14px] text-white"
+            className="game-btn mt-5 h-12 w-full rounded-[16px] bg-primary text-[14px] text-primary-foreground"
           >
             Start a battle
           </Link>
@@ -48,7 +48,7 @@ function BattlePage() {
         <div className="panel p-4 animate-fade-up animate-delay-1">
           <div className="flex items-center justify-between">
             <p className="eyebrow">Round by round</p>
-            <span className="text-[9px] uppercase tracking-[0.14em] text-white/30">you / gemini</span>
+            <span className="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">you / gemini</span>
           </div>
           <ul className="mt-3 space-y-2">
             {battle.rounds.map((round, index) => (
@@ -60,13 +60,13 @@ function BattlePage() {
         <div className="flex gap-2 animate-fade-up animate-delay-2">
           <Link
             to="/play/human"
-            className="game-btn h-14 flex-1 rounded-[18px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[14px] text-white glow"
+            className="game-btn h-14 flex-1 rounded-[18px] bg-primary text-[14px] text-primary-foreground glow"
           >
             <RotateCcw className="h-4 w-4" /> Rematch
           </Link>
           <Link
             to="/"
-            className="game-btn h-14 flex-1 rounded-[18px] border border-white/15 bg-white/[0.05] text-[14px] text-white/80 hover:bg-white/[0.09]"
+            className="game-btn h-14 flex-1 rounded-[18px] border border-border bg-muted text-[14px] text-foreground hover:bg-muted"
           >
             Back home
           </Link>

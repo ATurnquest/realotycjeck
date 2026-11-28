@@ -21,8 +21,8 @@ export default function ShareCard({ room, onNew }) {
       <div className="pointer-events-none absolute -top-20 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-primary/30 blur-3xl animate-glow" aria-hidden="true" />
 
       <p className="eyebrow relative">Game ready</p>
-      <p className="relative mt-3 font-mono text-4xl font-bold tracking-[0.22em] text-white">{room.code}</p>
-      <p className="relative mt-2 text-[11.5px] text-white/50">
+      <p className="relative mt-3 font-mono text-4xl font-bold tracking-[0.22em] text-foreground">{room.code}</p>
+      <p className="relative mt-2 text-[11.5px] text-muted-foreground">
         {room.topic} · {room.difficulty} · {room.count} rounds
       </p>
 
@@ -30,15 +30,15 @@ export default function ShareCard({ room, onNew }) {
         <button
           type="button"
           onClick={copy}
-          className="game-btn h-12 w-full rounded-[16px] border border-white/15 bg-white/[0.06] text-[13px] text-white hover:bg-white/10"
+          className="game-btn h-12 w-full rounded-[16px] border border-border bg-muted text-[13px] text-foreground hover:bg-muted"
         >
-          {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
+          {copied ? <Check className="h-4 w-4 text-emerald-700" /> : <Copy className="h-4 w-4" />}
           {copied ? "Link copied" : "Copy join link"}
         </button>
 
         <Link
           to="/play/classroom"
-          className="game-btn h-12 w-full rounded-[16px] bg-gradient-to-r from-[#a97bff] to-[#6d5bff] text-[13px] text-white"
+          className="game-btn h-12 w-full rounded-[16px] bg-primary text-[13px] text-primary-foreground"
         >
           <Play className="h-4 w-4" /> Play now
         </Link>
@@ -46,7 +46,7 @@ export default function ShareCard({ room, onNew }) {
         <button
           type="button"
           onClick={onNew}
-          className="inline-flex items-center gap-1.5 pt-2 text-[11px] text-white/45 hover:text-white"
+          className="inline-flex items-center gap-1.5 pt-2 text-[11px] text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className="h-3 w-3" /> Build another
         </button>
