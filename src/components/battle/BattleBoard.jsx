@@ -3,7 +3,7 @@ import { Bot } from "lucide-react";
 export default function BattleBoard({ you, gemini, verified }) {
   const lead = you > gemini;
   const behind = you < gemini;
-  const message = !verified ? "Verified battle result unavailable" : lead ? "Human takes the lead!" : behind ? "Gemini pulls ahead!" : "It's tied!";
+  const message = !verified ? "Verified battle result unavailable" : lead ? "You outscored Gemini!" : behind ? "Gemini won this round" : "It's tied!";
   const tone = !verified
     ? "border-border bg-muted text-muted-foreground"
     : lead

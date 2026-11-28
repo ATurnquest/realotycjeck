@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bot, RotateCcw } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import BattleBoard from "@/components/battle/BattleBoard";
+import LiteracyReport from "@/components/results/LiteracyReport";
 import RoundRow from "@/components/game/RoundRow";
 import { useGame } from "@/lib/gameStore";
 
@@ -44,6 +45,13 @@ function BattlePage() {
         <div className="animate-fade-up">
           <BattleBoard you={battle.you} gemini={battle.gemini} verified={battle.verified} />
         </div>
+
+        <LiteracyReport rounds={battle.rounds} />
+        {battle.verified && battle.you > battle.gemini && (
+          <div className="panel p-4 text-sm leading-relaxed text-foreground">
+            You got {battle.rounds.filter((r) => r.correct && !r.geminiCorrect).length} {battle.rounds.filter((r) => r.correct && !r.geminiCorrect).length === 1 ? "question" : "questions"} right that Gemini missed.
+          </div>
+        )}
 
         <div className="panel p-4 animate-fade-up animate-delay-1">
           <div className="flex items-center justify-between">

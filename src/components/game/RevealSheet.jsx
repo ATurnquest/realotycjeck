@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Clock, HelpCircle, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Clock, HelpCircle, Search, Sparkles, X, Lightbulb, ScanEye, ShieldCheck } from "lucide-react";
 import { VERDICT_LABEL } from "@/lib/gameEngine";
 
 const TONES = {
@@ -21,8 +21,9 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
         initial={reduceMotion ? false : { y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 26 }}
-        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[32px] border-t border-border bg-card p-5 pb-7 shadow-2xl"
+        role="dialog" aria-modal="true" aria-label="Answer feedback" className="flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[28px] border-t border-border bg-card shadow-2xl"
       >
+        <div className="shrink-0 px-5 pt-3 pb-3 border-b border-border">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
 
         <div className="flex items-center gap-3">
@@ -30,8 +31,8 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
             <Icon className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className={`font-heading text-lg font-semibold ${tone.text}`}>{title}</p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className={`font-heading text-xl font-semibold ${tone.text}`}>{title}</p>
+            <p className="text-sm text-muted-foreground">
               {(round.correctAnswerText || VERDICT_LABEL[round.verdict])} · {round.label.toLowerCase()}
             </p>
           </div>
@@ -41,11 +42,11 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className={`rounded-full border px-2.5 py-1 text-[11px] ${tone.border} ${tone.bg} ${tone.text}`}>
+          <span className={`rounded-full border px-2.5 py-1 text-xs ${tone.border} ${tone.bg} ${tone.text}`}>
             {timeout ? "No answer" : `You: ${round.choiceText || (round.choice === "unsure" ? "Unsure" : VERDICT_LABEL[round.choice])}`}
           </span>
           {!round.correct && (
-            <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-700">
+            <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-700">
               Answer: {round.correctAnswerText || VERDICT_LABEL[round.verdict]}
             </span>
           )}
@@ -56,8 +57,10 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
           )}
         </div>
 
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
         {battle && round.geminiExplanation && (
-          <div className="mt-3 rounded-2xl border border-border bg-muted p-3 text-[11.5px] leading-relaxed text-muted-foreground">
+          <div className="mt-3 rounded-2xl border border-border bg-muted p-3 text-sm leading-relaxed text-foreground">
             <span className="font-medium text-muted-foreground">Gemini reasoning</span>
             {typeof round.geminiConfidence === "number" ? ` · ${Math.round(round.geminiConfidence * 100)}% confidence` : ""}
             <p className="mt-1">{round.geminiExplanation}</p>
@@ -65,63 +68,72 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
         )}
 
         {battle && round.geminiUnavailable && (
-          <p className="mt-3 text-[11.5px] text-amber-800">
+          <p className="mt-3 text-sm text-amber-800">
             Gemini did not return an answer for this round. Your submitted answer was still graded by the backend.
           </p>
         )}
 
         {imageUrl && (
-          <section className="mt-4 space-y-3 rounded-2xl border border-border bg-muted p-3.5">
-            <div>
-              <p className="eyebrow">The tell</p>
-              <p className="mt-1 text-[12px] text-muted-foreground">Inspect the exact image you just answered.</p>
+          <section className="mt-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <ScanEye className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h2 className="font-heading text-lg font-semibold text-foreground">The tell: what to look for</h2>
             </div>
-            <a href={imageUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl bg-background" aria-label="View full quiz image">
-              <img src={imageUrl} alt="The quiz image for visual inspection" className="mx-auto max-h-[36vh] w-full object-contain" />
-            </a>
+            <img src={imageUrl} alt="The quiz image for visual inspection" className="max-h-[28vh] w-full rounded-2xl bg-muted object-contain" />
             {round.visualLesson ? (
               <>
-                <p className="text-[11px] font-medium text-muted-foreground">Gemini visual guidance · possible clues, not proof</p>
-                {round.visualLesson.clues.length ? round.visualLesson.clues.map((clue, index) => (
-                  <div key={index} className="rounded-xl border border-border bg-card p-3">
-                    <p className="text-[13px] font-semibold text-foreground">{index + 1}. {clue.location}</p>
-                    <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{clue.observation}</p>
-                    <p className="mt-1 text-[12px] leading-relaxed text-foreground"><strong>What to check:</strong> {clue.check}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground">Gemini's visual observations — clues to investigate, not proof.</p>
+                {round.visualLesson.clues?.length ? round.visualLesson.clues.map((clue, index) => (
+                  <div key={index} className="flex gap-3 rounded-2xl border border-border bg-muted/40 p-4">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-sm font-bold text-primary">{index + 1}</span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <h3 className="text-base font-semibold leading-snug text-foreground">{clue.location}</h3>
+                      <p className="text-sm leading-relaxed text-foreground">{clue.observation}</p>
+                      <div className="border-t border-border pt-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">What to check</p>
+                        <p className="mt-1 text-sm leading-relaxed text-foreground">{clue.check}</p>
+                      </div>
+                    </div>
                   </div>
-                )) : <p className="text-[12px] text-muted-foreground">No distinctive visual clue was identified.</p>}
-                <div className="rounded-xl border border-primary/20 bg-primary/[0.08] p-3">
-                  <p className="text-[12px] font-semibold text-foreground">Apply this to other images</p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{round.visualLesson.transferTip}</p>
+                )) : <p className="rounded-xl bg-muted p-3 text-sm leading-relaxed text-foreground">No distinctive visual clue was identified. Some synthetic images look entirely convincing.</p>}
+                <div className="flex gap-3 rounded-2xl border border-primary/20 bg-primary/[0.07] p-4">
+                  <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">Try this on other images</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground">{round.visualLesson.transferTip}</p>
+                  </div>
                 </div>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">{round.visualLesson.limitation} Appearance alone cannot establish authorship.</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{round.visualLesson.limitation} Appearance alone cannot establish authorship.</p>
               </>
             ) : (
-              <p className="text-[12px] leading-relaxed text-muted-foreground">An image-specific analysis is not available yet. Inspect details, lighting and context, and compare the original with reliable references. Appearance alone cannot establish authorship.</p>
+              <p className="rounded-xl bg-muted p-4 text-sm leading-relaxed text-foreground">No image-specific lesson is available yet. Inspect details, lighting and context, and compare the image with reliable references. Appearance alone cannot establish authorship.</p>
             )}
           </section>
         )}
-        <div className="mt-4 rounded-2xl border border-border bg-muted p-3.5">
-          <p className="eyebrow">{imageUrl ? "How we know" : "Explanation"}</p>
-          {!imageUrl && <p className="mt-1 text-[13px] font-medium text-foreground">{round.tell}</p>}
-          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{round.explanation}</p>
-        </div>
-
-        <div className="mt-2.5 flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-primary/[0.08] p-3.5">
-          <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-          <div className="text-[12px] leading-relaxed text-muted-foreground">
-            {round.sources?.length ? round.sources.map((source) => (
-              <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="block break-words hover:text-foreground hover:underline">
-                {source.title || source.url}
-              </a>
-            )) : <p>{round.source}</p>}
+        <section className="mt-5 rounded-2xl border border-border p-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-foreground">{imageUrl ? "How we know" : "Explanation"}</h2>
           </div>
+          {!imageUrl && <p className="mt-2 text-sm font-medium text-foreground">{round.tell}</p>}
+          <p className="mt-2 text-sm leading-relaxed text-foreground">{round.explanation}</p>
+          <div className="mt-3 border-t border-border pt-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"><Search className="h-4 w-4" /> Sources</div>
+            <div className="mt-2 space-y-2 text-sm leading-relaxed">
+              {round.sources?.length ? round.sources.map((source) => (
+                <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="block break-words font-medium text-primary underline underline-offset-2">{source.title || source.url}</a>
+              )) : <p className="text-muted-foreground">{round.source}</p>}
+            </div>
+          </div>
+        </section>
         </div>
 
+        <div className="shrink-0 border-t border-border bg-card px-5 pt-3 pb-5">
         <button
           type="button"
           onClick={onNext}
           disabled={busy}
-          className="game-btn mt-5 h-14 w-full rounded-[18px] bg-primary text-[15px] text-primary-foreground glow"
+          className="game-btn h-14 w-full rounded-[18px] bg-primary text-[15px] text-primary-foreground glow"
         >
           {busy ? "Loading results…" : isLast ? "See results" : "Next challenge"}
           <ArrowRight className="h-4 w-4" />
@@ -132,6 +144,7 @@ export default function RevealSheet({ round, imageUrl, isLast, onNext, battle, b
             <Clock className="h-3 w-3" /> The clock is the boss
           </p>
         )}
+        </div>
       </motion.div>
     </div>
   );

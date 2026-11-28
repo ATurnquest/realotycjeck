@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { RotateCcw, Search, Sparkles } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import ResultHero from "@/components/results/ResultHero";
+import LiteracyReport from "@/components/results/LiteracyReport";
 import BadgeGrid from "@/components/results/BadgeGrid";
 import RoundRow from "@/components/game/RoundRow";
 import { useGame } from "@/lib/gameStore";
@@ -44,6 +45,8 @@ function ResultsPage() {
         <div className="animate-fade-up">
           <ResultHero result={result} />
         </div>
+
+        <LiteracyReport rounds={result.rounds} />
 
         <div className="panel p-4 animate-fade-up animate-delay-1">
           <div className="flex items-center justify-between">
