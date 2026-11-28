@@ -1,11 +1,24 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { secrets } from "base44:runtime";
 
-export async function callRealityCheck(path, { method = "GET", body } = {}) {
-  const [baseUrl, token] = await Promise.all([
+// Local Vite runs in workerd, not the Node process hosting the AI backend.
+// Wrangler loads .dev.vars as private Worker bindings; nodejs_compat exposes
+// these to process.env. Never read local credentials in a browser module.
+async function backendConfig() {
+  if (import.meta.env.DEV) {
+    const baseUrl = process.env.REALITYCHECK_BACKEND_URL;
+    const token = process.env.REALITYCHECK_BACKEND_TOKEN;
+    if (baseUrl && token) return [baseUrl, token];
+  }
+  return Promise.all([
     secrets.get("REALITYCHECK_BACKEND_URL"),
     secrets.get("REALITYCHECK_BACKEND_TOKEN"),
   ]);
+}
+
+
+export async function callRealityCheck(path, { method = "GET", body } = {}) {
+  const [baseUrl, token] = await backendConfig();
   if (!baseUrl || !token) {
     throw Object.assign(new Error("RealityCheck backend is not configured"), {
       status: 503,
@@ -35,7 +48,7 @@ export async function callRealityCheck(path, { method = "GET", body } = {}) {
 
 
 export async function battleProof(sessionId, userId) {
-  const token = await secrets.get("REALITYCHECK_BACKEND_TOKEN");
+  const [, token] = await backendConfig();
   if (!token) throw new Error("RealityCheck backend is not configured");
   return createHmac("sha256", token).update(JSON.stringify(["battle", sessionId, userId])).digest("hex");
 }
