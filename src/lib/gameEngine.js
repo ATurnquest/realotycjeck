@@ -88,12 +88,6 @@ export function resolveRound(mode, classroom) {
   };
 }
 
-export function geminiResult(challenge, index) {
-  const correct = hash(`${challenge.id}-${index}`) % 10 < 7;
-  const pick = correct ? challenge.verdict : challenge.verdict === "ai" ? "human" : "ai";
-  return { correct, pick };
-}
-
 export function pointsFor({ choice, verdict, timeLeft, streak }) {
   if (choice === "unsure") return 25;
   if (choice !== verdict) return 0;

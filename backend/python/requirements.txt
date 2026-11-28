@@ -1,0 +1,2 @@
+# Official open-source WebRouter package. Keep this pinned for reproducible installs.
+webrouter==0.16.0

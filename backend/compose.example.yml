@@ -1,0 +1,17 @@
+services:
+  realitycheck-backend:
+    build: .
+    ports:
+      - "8788:8788"
+    env_file:
+      - .env
+    environment:
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_DATA_FILE: /app/data/realitycheck.json
+      WEBROUTER_PYTHON: /app/.venv/bin/python
+    volumes:
+      - realitycheck-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  realitycheck-data:

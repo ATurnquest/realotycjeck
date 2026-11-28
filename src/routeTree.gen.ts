@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BattleRouteImport } from './routes/battle'
 import { Route as ClassroomRouteImport } from './routes/classroom'
+import { Route as EvidenceRouteImport } from './routes/evidence'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as PlayModeRouteImport } from './routes/play.$mode'
@@ -29,6 +30,11 @@ const BattleRoute = BattleRouteImport.update({
 const ClassroomRoute = ClassroomRouteImport.update({
   id: '/classroom',
   path: '/classroom',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EvidenceRoute = EvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/battle': typeof BattleRoute
   '/classroom': typeof ClassroomRoute
+  '/evidence': typeof EvidenceRoute
   '/join': typeof JoinRoute
   '/results': typeof ResultsRoute
   '/play/$mode': typeof PlayModeRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/battle': typeof BattleRoute
   '/classroom': typeof ClassroomRoute
+  '/evidence': typeof EvidenceRoute
   '/join': typeof JoinRoute
   '/results': typeof ResultsRoute
   '/play/$mode': typeof PlayModeRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/battle': typeof BattleRoute
   '/classroom': typeof ClassroomRoute
+  '/evidence': typeof EvidenceRoute
   '/join': typeof JoinRoute
   '/results': typeof ResultsRoute
   '/play/$mode': typeof PlayModeRoute
@@ -75,14 +84,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/battle' | '/classroom' | '/join' | '/results' | '/play/$mode'
+    | '/'
+    | '/battle'
+    | '/classroom'
+    | '/evidence'
+    | '/join'
+    | '/results'
+    | '/play/$mode'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/battle' | '/classroom' | '/join' | '/results' | '/play/$mode'
+  to:
+    | '/'
+    | '/battle'
+    | '/classroom'
+    | '/evidence'
+    | '/join'
+    | '/results'
+    | '/play/$mode'
   id:
     | '__root__'
     | '/'
     | '/battle'
     | '/classroom'
+    | '/evidence'
     | '/join'
     | '/results'
     | '/play/$mode'
@@ -92,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BattleRoute: typeof BattleRoute
   ClassroomRoute: typeof ClassroomRoute
+  EvidenceRoute: typeof EvidenceRoute
   JoinRoute: typeof JoinRoute
   ResultsRoute: typeof ResultsRoute
   PlayModeRoute: typeof PlayModeRoute
@@ -118,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/classroom'
       fullPath: '/classroom'
       preLoaderRoute: typeof ClassroomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/evidence': {
+      id: '/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof EvidenceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -148,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BattleRoute: BattleRoute,
   ClassroomRoute: ClassroomRoute,
+  EvidenceRoute: EvidenceRoute,
   JoinRoute: JoinRoute,
   ResultsRoute: ResultsRoute,
   PlayModeRoute: PlayModeRoute,

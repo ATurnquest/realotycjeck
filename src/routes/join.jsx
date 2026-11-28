@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Users } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import JoinCodeForm from "@/components/classroom/JoinCodeForm";
-import { base44 } from "@/api/base44Client";
 import { saveClassroom } from "@/lib/gameStore";
+import { joinLiveClassroom } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/join")({
   ssr: false,
@@ -25,26 +26,25 @@ function JoinPage() {
   const { code } = Route.useSearch();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const joinClassroom = useServerFn(joinLiveClassroom);
 
   async function join(clean) {
     setBusy(true);
     setError(null);
     try {
-      const rooms = await base44.entities.GameRoom.filter({ code: clean });
-      const room = rooms[0];
-      if (!room) {
-        setError("No game with that code. Check the six characters.");
-        return;
-      }
+      const joined = await joinClassroom({ data: { code: clean } });
       saveClassroom({
-        code: room.code,
-        topic: room.topic,
-        difficulty: room.difficulty,
-        count: room.question_count,
+        code: joined.room.code,
+        topic: joined.room.topic,
+        difficulty: joined.room.difficulty,
+        count: joined.room.questionCount,
+        live: true,
+        quiz: joined.quiz,
+        sessionId: joined.sessionId,
       });
       navigate({ to: "/play/classroom" });
-    } catch {
-      setError("Could not reach that game. Try again.");
+    } catch (cause) {
+      setError(cause?.message || "Could not reach that game. Try again.");
     } finally {
       setBusy(false);
     }

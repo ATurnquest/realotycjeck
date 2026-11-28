@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import Hud from "./Hud";
 import MediaCard from "./MediaCard";
 import SwipeCard from "./SwipeCard";
 import AnswerPad from "./AnswerPad";
 import RevealSheet from "./RevealSheet";
-import { geminiResult, pointsFor, summarize } from "@/lib/gameEngine";
+import { pointsFor, summarize } from "@/lib/gameEngine";
+import { submissionToRound } from "@/lib/backendGameAdapter";
+import { challengeLiveAI, getLiveFeedback, getLiveResults, submitLiveAnswer } from "@/lib/server-fns";
 
 export default function RoundScreen({ config, onFinish }) {
   const { challenges, mode, seconds } = config;
@@ -14,6 +17,12 @@ export default function RoundScreen({ config, onFinish }) {
   const [timeLeft, setTimeLeft] = useState(seconds);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+  const submitAnswer = useServerFn(submitLiveAnswer);
+  const challengeAI = useServerFn(challengeLiveAI);
+  const loadResults = useServerFn(getLiveResults);
+  const loadFeedback = useServerFn(getLiveFeedback);
 
   const challenge = challenges[index];
   const current = rounds[rounds.length - 1];
@@ -30,11 +39,47 @@ export default function RoundScreen({ config, onFinish }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft, revealed]);
 
-  function answer(choice) {
-    if (revealed) return;
+  async function answer(choice) {
+    if (revealed || submitting) return;
+    if (config.live) {
+      setSubmitting(true);
+      setError(null);
+      try {
+        const abstained = choice === "unsure" || choice === "timeout";
+        const submission = await submitAnswer({
+          data: {
+            sessionId: config.sessionId,
+            questionId: challenge.id,
+            ...(abstained ? { abstained: true, confidence: 0 } : { choiceId: choice, confidence: 0.7 }),
+          },
+        });
+        let ai = null;
+        let aiUnavailable = false;
+        if (battle) {
+          try {
+            ai = await challengeAI({ data: { sessionId: config.sessionId, questionId: challenge.id } });
+          } catch {
+            aiUnavailable = true;
+          }
+        }
+        const points = abstained ? (choice === "unsure" ? 25 : 0) : submission.isCorrect
+          ? 100 + Math.round(Math.min(60, Math.max(0, timeLeft) * 2)) + (streak >= 3 ? 25 : 0)
+          : 0;
+        const round = submissionToRound({ challenge, choice, submission, ai, aiUnavailable, points });
+        setRounds((prev) => [...prev, round]);
+        setScore((value) => value + points);
+        setStreak((value) => (submission.isCorrect ? value + 1 : abstained ? value : 0));
+        setRevealed(true);
+      } catch (cause) {
+        setError(cause?.message || "Could not submit this answer.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     const verdict = challenge.verdict;
     const correct = choice === verdict;
-    const gemini = geminiResult(challenge, index);
+    const gemini = { correct: false, pick: null };
     const points = choice === "timeout" ? 0 : pointsFor({ choice, verdict, timeLeft, streak });
 
     setRounds((prev) => [
@@ -59,15 +104,32 @@ export default function RoundScreen({ config, onFinish }) {
     setRevealed(true);
   }
 
-  function next() {
+  async function next() {
     if (index + 1 >= challenges.length) {
-      const stats = summarize(rounds, mode);
+      const localStats = summarize(rounds, mode);
+      const [resultOutcome, feedbackOutcome] = config.live
+        ? await Promise.allSettled([
+            loadResults({ data: { sessionId: config.sessionId } }),
+            loadFeedback({ data: { sessionId: config.sessionId } }),
+          ])
+        : [];
+      const authoritative = resultOutcome?.status === "fulfilled" ? resultOutcome.value : null;
+      const feedback = feedbackOutcome?.status === "fulfilled" ? feedbackOutcome.value : null;
       onFinish({
         mode,
         title: config.title,
         challenges: challenges.map((item) => ({ id: item.id, label: item.label, verdict: item.verdict, tell: item.tell })),
         rounds,
-        ...stats,
+        ...localStats,
+        ...(authoritative ? {
+          correct: authoritative.correct,
+          total: authoritative.total,
+          accuracy: authoritative.percentage,
+          confidenceCalibration: authoritative.confidenceCalibration,
+          completed: authoritative.completed,
+        } : {}),
+        ...(feedback ? { feedback } : {}),
+        ...(config.live ? { live: true, sessionId: config.sessionId } : {}),
         at: new Date().toISOString(),
       });
       return;
@@ -95,14 +157,17 @@ export default function RoundScreen({ config, onFinish }) {
 
       <h1 className="mt-1.5 text-xl font-semibold text-white sm:text-2xl">{challenge.prompt}</h1>
 
-      <div className="mt-3.5">
-        <SwipeCard disabled={revealed} onSwipe={answer}>
-          <MediaCard challenge={challenge} />
-        </SwipeCard>
-      </div>
+      {challenge.kind !== "question" && (
+        <div className="mt-3.5">
+          <SwipeCard disabled={revealed || submitting || config.live} onSwipe={answer}>
+            <MediaCard challenge={challenge} />
+          </SwipeCard>
+        </div>
+      )}
 
       <div className="mt-4">
-        <AnswerPad onAnswer={answer} disabled={revealed} />
+        <AnswerPad onAnswer={answer} disabled={revealed || submitting} options={challenge.options} />
+        {error && <p className="mt-2 text-center text-[12px] text-rose-300">{error}</p>}
       </div>
 
       {revealed && current && (

@@ -31,7 +31,7 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
           <div className="min-w-0 flex-1">
             <p className={`font-heading text-lg font-semibold ${tone.text}`}>{title}</p>
             <p className="text-[11px] text-white/45">
-              {VERDICT_LABEL[round.verdict]} · {round.label.toLowerCase()}
+              {(round.correctAnswerText || VERDICT_LABEL[round.verdict])} · {round.label.toLowerCase()}
             </p>
           </div>
           <span className="chip border-primary/30 bg-primary/15 text-white">
@@ -41,11 +41,11 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <span className={`rounded-full border px-2.5 py-1 text-[11px] ${tone.border} ${tone.bg} ${tone.text}`}>
-            {timeout ? "No answer" : `You: ${round.choice === "unsure" ? "Unsure" : VERDICT_LABEL[round.choice]}`}
+            {timeout ? "No answer" : `You: ${round.choiceText || (round.choice === "unsure" ? "Unsure" : VERDICT_LABEL[round.choice])}`}
           </span>
           {!round.correct && (
             <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-200">
-              Answer: {VERDICT_LABEL[round.verdict]}
+              Answer: {round.correctAnswerText || VERDICT_LABEL[round.verdict]}
             </span>
           )}
           {battle && (
@@ -56,10 +56,24 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
                   : "border-white/12 bg-white/[0.03] text-white/35"
               }`}
             >
-              Gemini: {VERDICT_LABEL[round.geminiPick]} {round.geminiCorrect ? "✓" : "✗"}
+              Gemini: {round.geminiPickText || VERDICT_LABEL[round.geminiPick] || "Unavailable"} {!round.geminiUnavailable && (round.geminiCorrect ? "✓" : "✗")}
             </span>
           )}
         </div>
+
+        {battle && round.geminiExplanation && (
+          <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.025] p-3 text-[11.5px] leading-relaxed text-white/55">
+            <span className="font-medium text-white/75">Gemini reasoning</span>
+            {typeof round.geminiConfidence === "number" ? ` · ${Math.round(round.geminiConfidence * 100)}% confidence` : ""}
+            <p className="mt-1">{round.geminiExplanation}</p>
+          </div>
+        )}
+
+        {battle && round.geminiUnavailable && (
+          <p className="mt-3 text-[11.5px] text-amber-200/75">
+            Gemini did not return an answer for this round. Your submitted answer was still graded by the backend.
+          </p>
+        )}
 
         <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.035] p-3.5">
           <p className="eyebrow">The tell</p>
@@ -69,7 +83,13 @@ export default function RevealSheet({ round, isLast, onNext, battle }) {
 
         <div className="mt-2.5 flex items-start gap-2.5 rounded-2xl border border-primary/20 bg-primary/[0.08] p-3.5">
           <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-          <p className="text-[12px] leading-relaxed text-white/70">{round.source}</p>
+          <div className="text-[12px] leading-relaxed text-white/70">
+            {round.sources?.length ? round.sources.map((source) => (
+              <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="block break-words hover:text-white hover:underline">
+                {source.title || source.url}
+              </a>
+            )) : <p>{round.source}</p>}
+          </div>
         </div>
 
         <button

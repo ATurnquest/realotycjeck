@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { RotateCcw, Search, Sparkles } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import ResultHero from "@/components/results/ResultHero";
 import BadgeGrid from "@/components/results/BadgeGrid";
@@ -67,6 +67,18 @@ function ResultsPage() {
           </div>
         </div>
 
+        {result.feedback && (
+          <div className="panel p-4 animate-fade-up animate-delay-2">
+            <p className="eyebrow">Personalized feedback</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-white/70">{result.feedback.summary}</p>
+            {result.feedback.recommendations?.map((item) => (
+              <p key={`${item.topic}-${item.action}`} className="mt-2 text-[11.5px] text-white/50">
+                <span className="font-medium text-white/70">{item.topic}:</span> {item.action}
+              </p>
+            ))}
+          </div>
+        )}
+
         <div className="flex gap-2 animate-fade-up animate-delay-2">
           <Link
             to={`/play/${result.mode}`}
@@ -81,6 +93,12 @@ function ResultsPage() {
             <Sparkles className="h-4 w-4 text-primary" /> Daily challenge
           </Link>
         </div>
+        <Link
+          to="/evidence"
+          className="game-btn h-12 w-full rounded-[16px] border border-white/10 bg-white/[0.04] text-[12px] text-white/70 hover:bg-white/[0.08]"
+        >
+          <Search className="h-4 w-4 text-primary" /> Investigate a claim with evidence
+        </Link>
       </div>
     </PageShell>
   );
