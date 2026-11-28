@@ -73,7 +73,7 @@ export const submitLiveAnswer = createServerFn({ method: "POST" })
 
 export const challengeLiveAI = createServerFn({ method: "POST" })
   .validator(sessionQuestion.extend({ proof: z.string().regex(/^[0-9a-f]{64}$/u) }))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     await requireBattleProof(data.sessionId, "anonymous-demo", data.proof);
     return callRealityCheck(
       `/v1/sessions/${encodeURIComponent(data.sessionId)}/challenge`,
@@ -89,7 +89,7 @@ export const getLiveResults = createServerFn({ method: "GET" })
 
 export const getLiveFeedback = createServerFn({ method: "GET" })
   .validator(z.object({ sessionId: id, proof: z.string().regex(/^[0-9a-f]{64}$/u) }))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     await requireBattleProof(data.sessionId, "anonymous-demo", data.proof);
     return callRealityCheck(`/v1/sessions/${encodeURIComponent(data.sessionId)}/feedback`);
   });

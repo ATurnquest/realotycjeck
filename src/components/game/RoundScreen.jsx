@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import Hud from "./Hud";
 import MediaCard from "./MediaCard";
@@ -11,12 +11,11 @@ import { gradePractice } from "@/lib/practice";
 import { challengeLiveAI, getLiveFeedback, getLiveResults, submitLiveAnswer } from "@/lib/server-fns";
 
 export default function RoundScreen({ config, onFinish }) {
-  const { challenges, mode, seconds } = config;
+  const { challenges, mode } = config;
   const [index, setIndex] = useState(0);
   const [rounds, setRounds] = useState([]);
   const [readyImageId, setReadyImageId] = useState(null);
   const [revealed, setRevealed] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(seconds);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -30,21 +29,11 @@ export default function RoundScreen({ config, onFinish }) {
   const loadFeedback = useServerFn(getLiveFeedback);
 
   const challenge = challenges[index];
-  const imageRequired = challenge.kind === "image" || challenge.category === "image_detection";
+  const imageRequired = Boolean(challenge.media?.imageUrl);
   const imagePending = imageRequired && readyImageId !== challenge.id;
   const current = rounds[rounds.length - 1];
   const battle = mode === "human";
 
-  useEffect(() => {
-    if (revealed || submitting || imagePending) return undefined;
-    if (timeLeft <= 0) {
-      answer("timeout");
-      return undefined;
-    }
-    const timer = window.setTimeout(() => setTimeLeft((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLeft, revealed, submitting, imagePending]);
 
   async function answer(choice) {
     if (revealed || inFlight.current || imagePending) return;
@@ -74,12 +63,11 @@ export default function RoundScreen({ config, onFinish }) {
         const points = choice === "timeout" ? 0 : pointsFor({
           choice,
           verdict: submission.isCorrect ? choice : null,
-          timeLeft,
           streak,
         });
         round = submissionToRound({ challenge, choice, submission, ai, aiUnavailable, points });
       } else {
-        round = await grade({ data: { id: challenge.id, choice, timeLeft, streak } });
+        round = await grade({ data: { id: challenge.id, choice, timeLeft: 0, streak } });
       }
       setRounds((prev) => [...prev, round]);
       setScore((value) => value + round.points);
@@ -87,7 +75,6 @@ export default function RoundScreen({ config, onFinish }) {
       setRevealed(true);
     } catch (cause) {
       setError(cause?.message || "Could not submit this answer.");
-      setTimeLeft((remaining) => Math.max(remaining, 5));
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -128,7 +115,6 @@ export default function RoundScreen({ config, onFinish }) {
     }
     setIndex((value) => value + 1);
     setRevealed(false);
-    setTimeLeft(seconds);
   }
 
   return (
@@ -136,7 +122,6 @@ export default function RoundScreen({ config, onFinish }) {
       <Hud
         index={index}
         total={challenges.length}
-        timeLeft={timeLeft}
         score={score}
         streak={streak}
         battle={battle ? { you: rounds.filter((r) => r.correct).length, gemini: rounds.filter((r) => r.geminiCorrect).length } : null}

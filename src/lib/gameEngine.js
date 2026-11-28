@@ -13,12 +13,11 @@ export function yesterdayKey() {
   return dateKey(d);
 }
 
-export function pointsFor({ choice, verdict, timeLeft, streak }) {
+export function pointsFor({ choice, verdict, streak }) {
   if (choice === "unsure") return 25;
   if (choice !== verdict) return 0;
-  const speed = Math.round(Math.min(60, Math.max(0, timeLeft) * 2));
   const streakBonus = streak >= 3 ? 25 : 0;
-  return 100 + speed + streakBonus;
+  return 100 + streakBonus;
 }
 
 export function bestStreakOf(rounds) {

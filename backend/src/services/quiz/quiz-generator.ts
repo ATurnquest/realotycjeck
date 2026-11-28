@@ -59,7 +59,7 @@ export class QuizGeneratorService {
   async generate(request: QuizGenerationRequest): Promise<StudentQuiz> {
     const input = quizGenerationRequestSchema.parse(request);
     const images = input.categories.includes("image_detection")
-      ? documentedImages.slice(0, input.questionCount)
+      ? [...documentedImages].map((image) => ({ image, order: randomInt(1_000_000) })).sort((a, b) => a.order - b.order).slice(0, input.questionCount).map(({ image }) => image)
       : [];
     const textCategories = input.categories.filter((category) => category !== "image_detection");
     const textInput = quizGenerationRequestSchema.parse({

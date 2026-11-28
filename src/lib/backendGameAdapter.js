@@ -13,7 +13,6 @@ export function quizToGameConfig({ quiz, sessionId, proof, title, mode = "classr
     mode,
     title: title || quiz.title,
     tag: quiz.description,
-    seconds: 20,
     competition: mode === "human",
     challenges: quiz.questions.map((question) => ({
       id: question.id,

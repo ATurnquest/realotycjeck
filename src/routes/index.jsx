@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bot, CalendarDays, Check, Eye, Play, ScanLine, Sparkles, Users } from "lucide-react";
+import { Bot, CalendarDays, Check, Eye, Play, ScanLine, Sparkles } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import ModeCard from "@/components/home/ModeCard";
 import PlayerStrip from "@/components/home/PlayerStrip";
@@ -30,7 +30,7 @@ function HomePage() {
         <section className="spot-card" aria-labelledby="spot-title">
           <div>
             <h2 id="spot-title">Spot It</h2>
-            <p>8 challenges · 20 seconds each</p>
+            <p>8 challenges · Play at your own pace</p>
             <Link to="/play/spot" className="game-btn spot-action">
               <Play size={18} fill="currentColor" aria-hidden="true" /> Play now
             </Link>
@@ -51,9 +51,8 @@ function HomePage() {
           <ModeCard icon={CalendarDays} title="Daily Challenge" subtitle={dailyDone ? "Today’s challenge is complete." : "Three fresh cards every day."} tone="amber">
             <Link to="/play/daily" className="game-btn mode-action">{dailyDone ? "Replay" : "Play daily"}</Link>
           </ModeCard>
-          <ModeCard icon={Users} title="Classroom" subtitle="Play a class game together." tone="blue">
-            <Link to="/join" className="game-btn mode-action">Join</Link>
-            <Link to="/classroom" className="game-btn mode-action mode-action-secondary">Create</Link>
+          <ModeCard icon={ScanLine} title="Evidence Lab" subtitle="Investigate claims using live web sources." tone="blue">
+            <Link to="/evidence" className="game-btn mode-action">Investigate</Link>
           </ModeCard>
         </div>
 

@@ -1,9 +1,7 @@
-import { Clock, Flame, Sparkles } from "lucide-react";
-import { formatClock } from "@/lib/gameEngine";
+import { Flame, Sparkles } from "lucide-react";
 
-export default function Hud({ index, total, timeLeft, score, streak, battle }) {
+export default function Hud({ index, total, score, streak, battle }) {
   const progress = Math.round(((index + 1) / total) * 100);
-  const danger = timeLeft <= 5;
 
   return (
     <div>
@@ -25,9 +23,6 @@ export default function Hud({ index, total, timeLeft, score, streak, battle }) {
         )}
 
         <div className="flex items-center gap-2">
-          <span className={`chip ${danger ? "border-rose-400/40 bg-rose-500/15 text-rose-700" : ""}`}>
-            <Clock className="h-3 w-3" /> {formatClock(timeLeft)}
-          </span>
           <span className="chip border-amber-300/40 bg-amber-100 text-amber-800">
             <Flame className="h-3 w-3 text-amber-700" /> {streak}
           </span>

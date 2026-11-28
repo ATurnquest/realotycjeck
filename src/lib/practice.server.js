@@ -1,8 +1,7 @@
-import scene01 from "../../backend/assets/scene-01.jpg?inline";
-import scene02 from "../../backend/assets/scene-02.jpg?inline";
 import provenance from "../../backend/assets/image-provenance.json";
 
-const imageUrls = [scene01, scene02];
+const imageFiles = import.meta.glob("../../backend/assets/scene-*.jpg", { eager: true, query: "?inline", import: "default" });
+const imageUrls = provenance.map((item) => imageFiles[`../../backend/assets/${item.file}`]);
 const DOCUMENTED_IMAGES = provenance.map((item, index) => ({
   id: `scene-${index + 1}`,
   kind: "image",
@@ -357,8 +356,9 @@ const playableText = CHALLENGES.filter(({ kind }) => kind === "article" || kind 
 const playable = [...DOCUMENTED_IMAGES, ...playableText];
 
 function mixedPractice(seed, count) {
-  const selected = seededShuffle(playableText, seed).slice(0, count - DOCUMENTED_IMAGES.length);
-  return seededShuffle([...DOCUMENTED_IMAGES, ...selected], seed);
+  const images = seededShuffle(DOCUMENTED_IMAGES, seed).slice(0, count);
+  const selected = seededShuffle(playableText, seed).slice(0, count - images.length);
+  return seededShuffle([...images, ...selected], seed);
 }
 
 function hash(value) {
@@ -391,7 +391,6 @@ export function resolvePractice({ mode, classroom, day }) {
       mode: "daily",
       title: "Daily Challenge",
       tag: key,
-      seconds: 15,
       challenges: mixedPractice(hash(key), 3),
     };
   }
@@ -407,7 +406,6 @@ export function resolvePractice({ mode, classroom, day }) {
       mode: "classroom",
       title: `Class ${classroom.code}`,
       tag: classroom.topic,
-      seconds: 20,
       challenges: seededShuffle(list, hash(classroom.code)).slice(0, classroom.count || 6),
     };
   }
@@ -415,7 +413,6 @@ export function resolvePractice({ mode, classroom, day }) {
     mode: "spot",
     title: "Spot It",
     tag: "free play",
-    seconds: 20,
     challenges: mixedPractice(hash(`spot${Date.now()}`), 8),
   };
 }

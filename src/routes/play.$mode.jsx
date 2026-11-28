@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import PageShell from "@/components/site/PageShell";
 import PlaySession from "@/components/game/PlaySession";
@@ -6,6 +6,7 @@ import { saveRound } from "@/lib/gameStore";
 
 export const Route = createFileRoute("/play/$mode")({
   ssr: false,
+  beforeLoad: ({ params }) => { if (params.mode === "classroom") throw redirect({ to: "/" }); },
   head: () => ({ meta: [{ title: "Playing · RealityCheck" }] }),
   component: PlayPage,
 });
