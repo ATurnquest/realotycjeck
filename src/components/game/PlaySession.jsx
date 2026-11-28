@@ -7,10 +7,8 @@ import { getGame } from "@/lib/gameStore";
 import { quizToGameConfig } from "@/lib/backendGameAdapter";
 import { startPractice } from "@/lib/practice";
 import { createLiveBattle } from "@/lib/server-fns";
-import { useAuth } from "@/lib/AuthContext";
 
 export default function PlaySession({ mode, onFinish }) {
-  const auth = useAuth();
   const startBattle = useServerFn(createLiveBattle);
   const loadPractice = useServerFn(startPractice);
   const [config, setConfig] = useState(() => {
@@ -27,7 +25,7 @@ export default function PlaySession({ mode, onFinish }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (mode !== "human" || config || !auth.isAuthenticated) return;
+    if (mode !== "human" || config) return;
     let active = true;
     startBattle({ data: { count: 6 } })
       .then((started) => {
@@ -37,7 +35,7 @@ export default function PlaySession({ mode, onFinish }) {
         if (active) setError(cause?.message || "Could not start the live Gemini battle.");
       });
     return () => { active = false; };
-  }, [auth.isAuthenticated, config, mode, startBattle]);
+  }, [config, mode, startBattle]);
 
   useEffect(() => {
     if (mode === "human" || config) return;
@@ -51,18 +49,6 @@ export default function PlaySession({ mode, onFinish }) {
       .catch((cause) => { if (active) setError(cause?.message || "Could not load the practice game."); });
     return () => { active = false; };
   }, [config, loadPractice, mode]);
-
-  if (mode === "human" && !auth.isLoadingAuth && !auth.isAuthenticated) {
-    return (
-      <div className="panel mx-auto max-w-md p-6 text-center">
-        <p className="font-heading text-lg font-semibold text-foreground">Sign in for a live Gemini battle</p>
-        <p className="mt-1.5 text-[12.5px] text-muted-foreground">Live AI requests are authenticated and never simulated.</p>
-        <button type="button" onClick={auth.navigateToLogin} className="game-btn mt-5 h-12 w-full rounded-[16px] bg-primary text-[14px] text-primary-foreground">
-          Sign in
-        </button>
-      </div>
-    );
-  }
 
   if (mode === "human" && !config) {
     return <div className="panel mx-auto max-w-md p-6 text-center text-[12.5px] text-muted-foreground">{error || "Generating a sourced live battle…"}</div>;
