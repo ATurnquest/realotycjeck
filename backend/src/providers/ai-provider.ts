@@ -12,6 +12,7 @@ export interface TextGenerationRequest {
 export interface StructuredGenerationRequest<T> extends TextGenerationRequest {
   readonly schema: z.ZodType<T>;
   readonly schemaName: string;
+  readonly image?: ImageAnalysisRequest["image"];
 }
 
 export interface ImageAnalysisRequest extends TextGenerationRequest {

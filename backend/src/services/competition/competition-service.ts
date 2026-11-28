@@ -39,7 +39,16 @@ export class CompetitionService {
     if (stored === undefined || question === undefined) {
       throw new AppError({ code: "NOT_FOUND", message: "Question not found", statusCode: 404 });
     }
-    const cacheKey = this.#cacheKey(question.prompt, question.choices);
+    const imageUrl = question.imageUrl;
+    const image = imageUrl?.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/u)?.[1];
+    if (imageUrl && (!image || image.length > 512_000)) {
+      throw new AppError({
+        code: "VALIDATION_ERROR",
+        message: "Gemini could not access the same quiz image",
+        statusCode: 422,
+      });
+    }
+    const cacheKey = this.#cacheKey(question.prompt, question.choices, imageUrl);
     let aiAnswer = await this.cache.get(cacheKey);
     const cached = aiAnswer !== undefined;
     if (aiAnswer === undefined) {
@@ -52,6 +61,7 @@ export class CompetitionService {
           question: question.prompt,
           choices: question.choices.map((choice) => ({ id: choice.id, text: choice.text })),
         }),
+        ...(image ? { image: { mimeType: "image/jpeg", base64Data: image } } : {}),
         temperature: 0.2,
       });
       aiAnswer = response.value;
@@ -72,7 +82,7 @@ export class CompetitionService {
     for (const answer of session.answers) {
       const item = stored.quiz.questions.find((candidate) => candidate.id === answer.questionId);
       if (item === undefined) continue;
-      const itemAiAnswer = await this.cache.get(this.#cacheKey(item.prompt, item.choices));
+      const itemAiAnswer = await this.cache.get(this.#cacheKey(item.prompt, item.choices, item.imageUrl));
       if (itemAiAnswer?.selectedChoiceId === item.correctChoiceId) aiScore += 1;
     }
     return {
@@ -87,7 +97,7 @@ export class CompetitionService {
     };
   }
 
-  #cacheKey(prompt: string, choices: readonly { id: string; text: string }[]): string {
-    return createHash("sha256").update(JSON.stringify({ prompt, choices })).digest("hex");
+  #cacheKey(prompt: string, choices: readonly { id: string; text: string }[], imageUrl?: string): string {
+    return createHash("sha256").update(JSON.stringify({ prompt, choices, imageUrl })).digest("hex");
   }
 }

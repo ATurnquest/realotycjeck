@@ -44,15 +44,19 @@ export class BackendApplication implements BackendContract {
     return this.quizSessions.submit(request);
   }
 
-  challengeAI(request: { sessionId: string; questionId: string }) {
+  requireCompetition() {
     if (this.competition === undefined) {
       throw new AppError({
         code: "CONFIGURATION_ERROR",
         message: "Gemini is required for AI competition",
-        statusCode: 500,
+        statusCode: 503,
       });
     }
-    return this.competition.challenge(request);
+    return this.competition;
+  }
+
+  challengeAI(request: { sessionId: string; questionId: string }) {
+    return this.requireCompetition().challenge(request);
   }
 
   researchEvidence(request: { statement: string }) {

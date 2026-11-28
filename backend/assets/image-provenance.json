@@ -1,0 +1,16 @@
+[
+  {
+    "file": "scene-01.jpg",
+    "verdict": "human",
+    "title": "NASA Johnson Space Center · The Blue Marble",
+    "url": "https://science.nasa.gov/resource/the-blue-marble/",
+    "explanation": "NASA documents this as Apollo 17 photograph AS17-148-22727, taken on December 7, 1972. The mission archive establishes its origin."
+  },
+  {
+    "file": "scene-02.jpg",
+    "verdict": "ai",
+    "title": "Wikimedia Commons · Apple Intelligence Image Playground (CC0)",
+    "url": "https://commons.wikimedia.org/wiki/File:AppleIntelligenceLandscape.jpg",
+    "explanation": "The uploader documented creating this landscape with Apple Intelligence Image Playground and published the prompt. The creation record establishes its origin."
+  }
+]

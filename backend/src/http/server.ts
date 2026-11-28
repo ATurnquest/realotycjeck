@@ -43,7 +43,7 @@ export function createRealityCheckServer() {
     application,
     new JsonClassroomRepository(storage),
   );
-  const handle = createApiHandler({ application, classrooms, serviceToken });
+  const handle = createApiHandler({ application, classrooms, serviceToken, evidenceEnabled: config.webResearch.provider !== "mock" });
 
   return createServer(async (request, response) => {
     try {

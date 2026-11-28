@@ -7,9 +7,9 @@ import { Image } from "@/components/ui/image";
  * Renders the backend-provided image when `src` is a valid URL, otherwise a
  * labelled placeholder. A failed load falls back to the placeholder too.
  */
-export default function QuizImage({ src, alt = "Quiz image", overlay = null, className = "" }) {
-  const [failed, setFailed] = useState(false);
-  const hasImage = Boolean(src) && !failed;
+export default function QuizImage({ src, alt = "Quiz image", overlay = null, className = "", onReady }) {
+  const [failedSource, setFailedSource] = useState(null);
+  const hasImage = Boolean(src) && failedSource !== src;
 
   return (
     <div
@@ -19,15 +19,17 @@ export default function QuizImage({ src, alt = "Quiz image", overlay = null, cla
         <Image
           src={src}
           alt={alt}
-          onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          onLoad={onReady}
+          onError={() => setFailedSource(src)}
+          className="h-full w-full object-contain"
         />
       ) : (
         <div className="flex flex-col items-center gap-2 px-6 text-center">
           <span className="grid h-11 w-11 place-items-center rounded-2xl border border-border bg-muted">
             <ImageIcon className="h-5 w-5 text-muted-foreground" />
           </span>
-          <p className="text-[12px] font-medium text-muted-foreground">Image placeholder</p>
+          <p className="text-[12px] font-medium text-muted-foreground" role="status">{src ? "Image could not load" : "Image unavailable"}</p>
+          {src && <button type="button" className="game-btn border bg-card text-sm" onClick={() => setFailedSource(null)}>Retry image</button>}
         </div>
       )}
       {overlay}

@@ -1,3 +1,6 @@
+import { randomInt } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { z } from "zod";
 import { AppError } from "../../errors/app-error.js";
 import type { AIProvider } from "../../providers/ai-provider.js";
 import type { WebResearchProvider } from "../../providers/web-research-provider.js";
@@ -20,6 +23,15 @@ import type {
 import type { EvidenceSource } from "../../types/web.js";
 import { CURATED_AI_LITERACY_QUIZ } from "./curated-quiz.js";
 import { toStudentQuiz } from "./quiz-mapper.js";
+
+const imageAssets = new URL("../../../assets/", import.meta.url);
+const documentedImages = z.array(z.object({
+  file: z.string().regex(/^scene-\d+\.jpg$/u),
+  verdict: z.enum(["human", "ai"]),
+  title: z.string(),
+  url: z.url(),
+  explanation: z.string(),
+})).parse(JSON.parse(readFileSync(new URL("image-provenance.json", imageAssets), "utf8")));
 
 export interface QuizGeneratorOptions {
   readonly ai?: AIProvider;
@@ -46,29 +58,70 @@ export class QuizGeneratorService {
 
   async generate(request: QuizGenerationRequest): Promise<StudentQuiz> {
     const input = quizGenerationRequestSchema.parse(request);
-    const sources = await this.#research(input.topic);
+    const images = input.categories.includes("image_detection")
+      ? documentedImages.slice(0, input.questionCount)
+      : [];
+    const textCategories = input.categories.filter((category) => category !== "image_detection");
+    const textInput = quizGenerationRequestSchema.parse({
+      ...input,
+      categories: textCategories.length ? textCategories : ["verification_strategy"],
+      questionCount: Math.max(1, input.questionCount - images.length),
+    });
+    const needsText = input.questionCount > images.length;
+    const sources = needsText ? await this.#research(input.topic) : [];
     let draft: GeneratedQuiz;
-    if (this.#ai === undefined) {
-      draft = this.#fallback(input);
+    if (!needsText) {
+      draft = { title: input.topic, description: "Compare documented image origins.", questions: [] };
+    } else if (this.#ai === undefined) {
+      draft = this.#fallback(textInput);
     } else {
       try {
         const response = await this.#ai.generateStructured({
           schema: generatedQuizSchema,
           schemaName: "AI literacy quiz",
-          prompt: this.#prompt(input, sources),
+          prompt: this.#prompt(textInput, sources),
           systemInstruction:
             "You create evidence-conscious AI literacy assessments. Never infer authorship from style or detector predictions. Use only supplied source IDs and do not invent URLs.",
           temperature: 0.3,
         });
         draft = response.value;
-        this.#validateDraft(draft, input, sources);
+        this.#validateDraft(draft, textInput, sources);
       } catch (error) {
         this.#onProviderError?.("quiz.generate", error);
-        draft = this.#fallback(input);
+        draft = this.#fallback(textInput);
       }
     }
 
-    const stored = this.#materialize(draft, sources);
+    const fetchedAt = this.#runtime.now().toISOString();
+    const imageSources = images.map((image) => ({
+      id: this.#runtime.id(),
+      url: image.url,
+      title: image.title,
+      excerpt: image.explanation,
+      retrievedAt: fetchedAt,
+    }));
+    const imageQuestions = images.map((image, index) => {
+      const authenticFirst = randomInt(2) === 0;
+      return {
+        kind: "single_choice" as const,
+        prompt: "How was this image made?",
+        choices: authenticFirst ? ["Authentic", "AI-generated"] : ["AI-generated", "Authentic"],
+        correctChoiceIndex: (image.verdict === "human") === authenticFirst ? 0 : 1,
+        explanation: image.explanation,
+        topic: "Image provenance",
+        difficulty: input.difficulty,
+        category: "image_detection" as const,
+        authorshipBasis: image.verdict === "human" ? "documented_human" as const : "documented_ai" as const,
+        provenanceNotes: image.explanation,
+        sourceIds: imageSources.slice(index, index + 1).map((source) => source.id),
+        imageUrl: `data:image/jpeg;base64,${readFileSync(new URL(image.file, imageAssets)).toString("base64")}`,
+      };
+    });
+    if (imageQuestions.length === 2 && randomInt(2) === 0) imageQuestions.reverse();
+    const stored = this.#materialize({
+      ...draft,
+      questions: [...imageQuestions, ...draft.questions],
+    }, [...sources, ...imageSources]);
     await this.#repository.save(stored);
     return toStudentQuiz(stored.quiz);
   }
@@ -156,6 +209,9 @@ export class QuizGeneratorService {
       if (question.difficulty !== input.difficulty) {
         throw this.#invalid("Generated question difficulty does not match the request");
       }
+      if (question.category === "fact_checking" && sources.length > 0 && question.sourceIds.length === 0) {
+        throw this.#invalid("A fact-checking question is missing its source");
+      }
       if (question.sourceIds.some((id) => !sourceIds.has(id))) {
         throw this.#invalid("Generated question cited an unknown source");
       }
@@ -216,6 +272,7 @@ export class QuizGeneratorService {
         topic: item.topic,
         difficulty: item.difficulty,
         category: item.category,
+        ...("imageUrl" in item && typeof item.imageUrl === "string" ? { imageUrl: item.imageUrl } : {}),
         ...(item.sourceIds.length > 0 ? { sourceIds: item.sourceIds } : {}),
       };
     });

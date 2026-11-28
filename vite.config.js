@@ -3,7 +3,7 @@ import base44 from "@base44/vite-plugin";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
 // Every runtime dependency is bundled at startup, for the browser and the SSR worker: one first imported
 // mid-session makes Vite re-bundle, and a page rendered meanwhile on the server loads a second React.
@@ -23,7 +23,7 @@ const BROWSER_PREBUNDLE = [
   "seroval", "seroval-plugins/web", "cookie-es",
 ];
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   optimizeDeps: { include: [...PREBUNDLE, ...BROWSER_PREBUNDLE] },
   environments: {
     ssr: {
@@ -37,7 +37,7 @@ export default defineConfig({
     base44({
       hmrNotifier: true,
       navigationNotifier: true,
-      analyticsTracker: true,
+      analyticsTracker: Boolean(loadEnv(mode, process.cwd(), "VITE_BASE44_").VITE_BASE44_APP_ID),
       visualEditAgent: true,
     }),
     // No inspector: a restarted dev server would race the old one for port 9229 and crash.
@@ -45,4 +45,4 @@ export default defineConfig({
     tanstackStart({ srcDirectory: "src" }),
     react(),
   ],
-});
+}));

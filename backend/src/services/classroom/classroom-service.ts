@@ -54,6 +54,7 @@ export class ClassroomService {
   }
 
   async createBattle(request: QuizGenerationRequest & { learnerId?: string }) {
+    this.application.requireCompetition();
     const quiz = await this.application.generateQuiz(request);
     return this.application.startQuiz({
       quizId: quiz.id,

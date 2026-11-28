@@ -1,3 +1,23 @@
+import scene01 from "../../backend/assets/scene-01.jpg?inline";
+import scene02 from "../../backend/assets/scene-02.jpg?inline";
+import provenance from "../../backend/assets/image-provenance.json";
+
+const imageUrls = [scene01, scene02];
+const DOCUMENTED_IMAGES = provenance.map((item, index) => ({
+  id: `scene-${index + 1}`,
+  kind: "image",
+  label: "IMAGE CHALLENGE",
+  prompt: "How was this image made?",
+  verdict: item.verdict,
+  topic: "Images & video",
+  difficulty: "Medium",
+  media: { imageUrl: imageUrls[index] },
+  tell: "Check the creation record",
+  explanation: item.explanation,
+  source: item.url,
+  sources: [{ id: `scene-source-${index + 1}`, title: item.title, url: item.url }],
+}));
+
 const CHALLENGES = [
   {
     id: "desk-post",
@@ -333,6 +353,14 @@ const CHALLENGES = [
   },
 ];
 
+const playableText = CHALLENGES.filter(({ kind }) => kind === "article" || kind === "text");
+const playable = [...DOCUMENTED_IMAGES, ...playableText];
+
+function mixedPractice(seed, count) {
+  const selected = seededShuffle(playableText, seed).slice(0, count - DOCUMENTED_IMAGES.length);
+  return seededShuffle([...DOCUMENTED_IMAGES, ...selected], seed);
+}
+
 function hash(value) {
   let h = 2166136261;
   for (let i = 0; i < value.length; i += 1) {
@@ -364,17 +392,17 @@ export function resolvePractice({ mode, classroom, day }) {
       title: "Daily Challenge",
       tag: key,
       seconds: 15,
-      challenges: seededShuffle(CHALLENGES, hash(key)).slice(0, 3),
+      challenges: mixedPractice(hash(key), 3),
     };
   }
   if (mode === "classroom") {
     if (!classroom) return null;
-    const pool = CHALLENGES.filter(
+    const pool = playable.filter(
       (item) =>
         (classroom.topic === "Mixed" || item.topic === classroom.topic) &&
         (classroom.difficulty === "Mixed" || item.difficulty === classroom.difficulty)
     );
-    const list = pool.length >= 3 ? pool : CHALLENGES;
+    const list = pool.length >= 3 ? pool : playable;
     return {
       mode: "classroom",
       title: `Class ${classroom.code}`,
@@ -388,10 +416,10 @@ export function resolvePractice({ mode, classroom, day }) {
     title: "Spot It",
     tag: "free play",
     seconds: 20,
-    challenges: seededShuffle(CHALLENGES, hash(`spot${Date.now()}`)).slice(0, 8),
+    challenges: mixedPractice(hash(`spot${Date.now()}`), 8),
   };
 }
 
 export function practiceChallenge(id) {
-  return CHALLENGES.find((challenge) => challenge.id === id);
+  return playable.find((challenge) => challenge.id === id);
 }

@@ -24,7 +24,9 @@ function generation(data) {
     difficulty: DIFFICULTY[data.difficulty],
     questionCount: data.count,
     targetAudience: "secondary and post-secondary students",
-    categories: ["fact_checking", "verification_strategy"],
+    categories: data.topic === "Images & video"
+      ? ["image_detection", "verification_strategy"]
+      : ["fact_checking", "verification_strategy"],
   };
 }
 
@@ -50,7 +52,7 @@ export const createLiveBattle = createServerFn({ method: "POST" })
     const started = await callRealityCheck("/v1/battles", {
       method: "POST",
       body: {
-        ...generation({ topic: "AI misinformation", difficulty: "Medium", count: data.count }),
+        ...generation({ topic: "Images & video", difficulty: "Medium", count: data.count }),
         learnerId: context.user.id,
       },
     });

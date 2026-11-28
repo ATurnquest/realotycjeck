@@ -51,6 +51,7 @@ export function createApiHandler(options: {
   application: BackendApplication;
   classrooms: ClassroomService;
   serviceToken: string;
+  evidenceEnabled?: boolean;
 }) {
   return async (request: ApiRequest): Promise<ApiResponse> => {
     try {
@@ -85,6 +86,9 @@ export function createApiHandler(options: {
       }
       if (request.pathname === "/v1/evidence" && request.method === "POST") {
         const body = evidenceSchema.parse(request.body);
+        if (options.evidenceEnabled === false) {
+          throw new AppError({ code: "CONFIGURATION_ERROR", message: "Configure WebRouter or Nimble to investigate live evidence", statusCode: 503 });
+        }
         return { status: 200, body: await options.application.researchEvidence(body) };
       }
 

@@ -36,6 +36,14 @@ npm run smoke:nimble
 
 `BACKEND_SERVICE_TOKEN` is required by `npm run start`. Keep it long and random and configure the same value as the Base44 `REALITYCHECK_BACKEND_TOKEN` secret. `/health` is public. Every `/v1/*` operation requires the service Bearer token. The default JSON database is `data/realitycheck.json` and should be backed by a persistent volume in deployment.
 
+## Image rounds and demo setup
+
+The **Images & video** classroom topic and Human vs. AI battles include documented image rounds. The backend ships the exact JPEGs it supplies to the browser and sends the same bytes to Gemini. See [image-provenance.json](assets/image-provenance.json) for the original sources. The JPEGs were resized and stripped of identifying metadata for the quiz. Spot It and Daily Challenge also include the pair.
+
+For a connected demo, sign in with `npx base44 login` and link the checkout with `npx base44 link`. Configure `REALITYCHECK_BACKEND_URL` and `REALITYCHECK_BACKEND_TOKEN` in the Base44 app’s Secrets dashboard. For standalone local Worker testing, put those same names in an ignored root `.dev.vars` file, using a local backend URL and a local service token. Start Base44 local development with `npx base44 dev` and sign in separately inside the app as the educator or battle player. Student join links work without a Base44 account once the Worker is connected to the quiz service.
+
+Gemini battles require `GEMINI_API_KEY` and `GEMINI_MODEL` in the backend environment. Evidence requires `WEB_RESEARCH_PROVIDER=webrouter` with the Python bridge installed, or `WEB_RESEARCH_PROVIDER=nimble` with a Nimble key. On macOS/Linux use `WEBROUTER_PYTHON=.venv/bin/python` when starting from the backend directory.
+
 ## Docker
 
 ```powershell

@@ -3,4 +3,11 @@ import { getAppParams } from "@/lib/app-params";
 
 const { appId, token, functionsVersion, appBaseUrl } = getAppParams();
 
-export const base44 = createClient({ appId, token: token ?? undefined, functionsVersion, serverUrl: "", appBaseUrl });
+export const base44 = createClient({
+  appId,
+  token: token ?? undefined,
+  functionsVersion,
+  serverUrl: "",
+  appBaseUrl,
+  ...(appId ? {} : { analytics: { enabled: false } }),
+});

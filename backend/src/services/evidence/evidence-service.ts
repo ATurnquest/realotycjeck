@@ -35,6 +35,13 @@ export class EvidenceService {
     const searches = await Promise.allSettled(
       plan.queries.map((query) => this.web.search({ query, maxResults: 6, fullContent: false })),
     );
+    if (searches.every((item) => item.status === "rejected")) {
+      throw new AppError({
+        code: "PROVIDER_UNAVAILABLE",
+        message: "Web research is unavailable. Try again in a moment.",
+        statusCode: 502,
+      });
+    }
     let sources = deduplicateSources(
       searches.flatMap((item) => (item.status === "fulfilled" ? item.value.sources : [])),
       12,

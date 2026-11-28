@@ -83,7 +83,10 @@ export class GeminiProvider implements AIProvider {
     try {
       const response = await this.#client.models.generateContent({
         model: this.#model,
-        contents: request.prompt,
+        contents: request.image ? [
+          { text: request.prompt },
+          { inlineData: { mimeType: request.image.mimeType, data: request.image.base64Data } },
+        ] : request.prompt,
         config: {
           ...this.#config(request),
           responseMimeType: "application/json",

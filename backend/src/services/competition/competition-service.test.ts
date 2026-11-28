@@ -23,7 +23,7 @@ test("AI answer stays hidden until human submission and scores are deterministic
     difficulty: "beginner",
     questionCount: 1,
     targetAudience: "students",
-    categories: ["verification_strategy"],
+    categories: ["image_detection"],
   });
   const started = await new QuizSessionService(
     quizzes,
@@ -34,12 +34,24 @@ test("AI answer stays hidden until human submission and scores are deterministic
   const question = quiz.questions[0]!;
   const stored = (await quizzes.getById(quiz.id))!;
   const correctId = stored.quiz.questions[0]!.correctChoiceId;
-  const competition = new CompetitionService(
-    new MockAIProvider({ structured: [{
+  const mock = new MockAIProvider({ structured: [{
       selectedChoiceId: correctId,
       confidence: 0.75,
-      explanation: "This option verifies evidence.",
-    }] }),
+      explanation: "The image looks like a photograph.",
+    }] });
+  const generate = mock.generateStructured.bind(mock);
+  mock.generateStructured = (request) => {
+    assert.deepEqual(JSON.parse(request.prompt), { question: question.prompt, choices: question.choices });
+    assert.equal(request.image?.mimeType, "image/jpeg");
+    assert.equal(`data:image/jpeg;base64,${request.image?.base64Data}`, question.imageUrl);
+    return generate(request);
+  };
+  assert.ok(question.imageUrl?.startsWith("data:image/jpeg;base64,"));
+  assert.equal(Object.hasOwn(question, "correctChoiceId"), false);
+  assert.equal(Object.hasOwn(question, "explanation"), false);
+  assert.equal(Object.hasOwn(question, "sourceIds"), false);
+  const competition = new CompetitionService(
+    mock,
     quizzes,
     sessions,
     new InMemoryAIChallengeCache(),
@@ -49,12 +61,13 @@ test("AI answer stays hidden until human submission and scores are deterministic
     { code: "CONFLICT" },
   );
   const sessionService = new QuizSessionService(quizzes, sessions, new ScoringService(), runtime);
-  await sessionService.submit({
+  const submitted = await sessionService.submit({
     sessionId: started.sessionId,
     questionId: question.id,
     choiceId: correctId,
     confidence: 0.9,
   });
+  assert.equal(submitted.reveal.sourceCitations[0]?.url, "https://science.nasa.gov/resource/the-blue-marble/");
   const result = await competition.challenge({
     sessionId: started.sessionId,
     questionId: question.id,

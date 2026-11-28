@@ -33,6 +33,7 @@ function EvidencePage() {
     }
     setBusy(true);
     setError(null);
+    setResult(null);
     try {
       setResult(await investigate({ data: { statement } }));
     } catch (cause) {
@@ -96,14 +97,19 @@ function EvidencePage() {
 
         {result?.sources?.length > 0 && (
           <section className="panel p-4 animate-fade-up">
-            <p className="eyebrow">Sources</p>
+            <p className="eyebrow">Retrieved sources</p>
             <ul className="mt-3 space-y-2">
               {result.sources.map((source) => (
                 <li key={source.id}>
                   <a href={source.url} target="_blank" rel="noreferrer" className="flex items-start gap-2 text-[12px] text-primary hover:underline">
                     <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    <span>{source.title}</span>
+                    <span>{source.title || source.url}</span>
                   </a>
+                  {claim?.evidence?.filter((item) => item.sourceId === source.id).map((item) => (
+                    <blockquote key={item.excerpt} className="mt-1 border-l-2 pl-2 text-sm text-muted-foreground">
+                      {item.excerpt}
+                    </blockquote>
+                  ))}
                 </li>
               ))}
             </ul>
