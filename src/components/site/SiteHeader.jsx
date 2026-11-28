@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Brain } from "lucide-react";
 
 const NAV = [
   { to: "/play/spot", label: "Play" },
@@ -10,7 +11,8 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner mx-auto max-w-5xl">
         <Link to="/" className="site-brand">
-          Outwit
+          <span><Brain size={22} aria-hidden="true" /></span>
+          OUTWIT
         </Link>
         <nav aria-label="Main navigation">
           {NAV.map(({ to, label }) => (
