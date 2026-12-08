@@ -1,0 +1,21 @@
+OUTWIT — Mac quick start
+
+1. Download the final-integration branch ZIP from GitHub and unzip it.
+2. Install the current Node.js LTS (22.12 or newer) from https://nodejs.org/en/download
+   and Python 3.11 or newer from https://www.python.org/downloads/macos/.
+3. Double-click SETUP.command. This installs dependencies and builds the backend.
+   Internet access is needed. For live Gemini features, obtain your own key at
+   https://aistudio.google.com/apikey and enter it when asked. The key is hidden.
+   You can skip the key for the curated image quiz; live AI features may not work.
+4. After setup finishes, double-click START-OUTWIT.command. Your browser opens
+   automatically. Keep the Terminal window open. Press Control+C there to stop.
+5. Next time, just open START-OUTWIT.command.
+
+If macOS won't open a .command file, open Terminal (Spotlight search Terminal),
+type bash followed by a space, drag the relevant .command file into Terminal,
+then press Return. Only run scripts from the repository you trust.
+
+Do not share backend/.env or .dev.vars. They contain private credentials.
+If setup or startup fails, send the error message (not the secret files) to
+your teammate. The scripts are intended for local Mac use, not public hosting.
+Live services depend on internet access, API availability and quotas.
